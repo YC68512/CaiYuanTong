@@ -72,7 +72,15 @@ Android 配置：`applicationId com.caityuantong.app`，`minSdk 26`，`targetSdk
 
 单元测试源码位于 `app/src/test/java/com/caityuantong/app/UnitTests.kt`，覆盖课表周次、成绩计算、调课调整、通知解析、洗衣房相关纯逻辑等 66 项 JVM 测试。
 
-正式发布包需要你自己的签名密钥。密钥、密码和 `keystore.properties` 不应提交到仓库。
+正式发布包使用维护者自己的签名密钥。密钥、密码和 `keystore.properties` 不应提交到仓库。
+
+维护者本机可把签名配置放在仓库外，默认读取：
+
+```text
+%USERPROFILE%\.android\keystores\caiyuantong-release\keystore.properties
+```
+
+也可以用环境变量 `CAITYUANTONG_KEYSTORE_PROPERTIES` 指向其他位置。配置文件包含 `storeFile`、`storePassword`、`keyAlias`、`keyPassword`、`storeType`。存在配置时 `:app:assembleRelease` 会产出已签名的 `app-release.apk`；没有配置时仍可正常构建 debug 包，release 输出则为未签名包，方便贡献者参与开发而无需持有发布密钥。
 
 ## 项目结构
 

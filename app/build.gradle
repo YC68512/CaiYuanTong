@@ -4,6 +4,18 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
+// 正式发布签名只从仓库外的本机文件读取，密钥和口令不进入版本库。
+// 未配置签名的贡献者仍可正常构建 debug 包；release 包则保持未签名。
+def releaseKeystorePropertiesFile = file(
+    System.getenv('CAITYUANTONG_KEYSTORE_PROPERTIES')
+        ?: "${System.getProperty('user.home')}/.android/keystores/caiyuantong-release/keystore.properties"
+)
+def releaseKeystoreProperties = new Properties()
+def hasReleaseKeystore = releaseKeystorePropertiesFile.isFile()
+if (hasReleaseKeystore) {
+    releaseKeystorePropertiesFile.withInputStream { releaseKeystoreProperties.load(it) }
+}
+
 android {
     namespace 'com.caityuantong.app'
     compileSdk 36
@@ -16,12 +28,28 @@ android {
         versionName "0.40.0"
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile file(releaseKeystoreProperties['storeFile'])
+                storePassword releaseKeystoreProperties['storePassword']
+                keyAlias releaseKeystoreProperties['keyAlias']
+                keyPassword releaseKeystoreProperties['keyPassword']
+                storeType releaseKeystoreProperties.getProperty('storeType', 'PKCS12')
+            }
+        }
+    }
+
     buildTypes {
         debug {
             minifyEnabled false
         }
         release {
             minifyEnabled false
+            // 只有本机存在仓库外的发布密钥配置时才签名，公开仓库不包含任何密钥材料。
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
