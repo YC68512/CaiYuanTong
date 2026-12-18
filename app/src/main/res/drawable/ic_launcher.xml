@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 原创占位图标：蓝色圆角方块 + 白色课表网格 + 一枚绿色对勾 -->
+    <path
+        android:fillColor="#1F5FBF"
+        android:pathData="M24,10 L84,10 A14,14 0 0 1 98,24 L98,84 A14,14 0 0 1 84,98 L24,98 A14,14 0 0 1 10,84 L10,24 A14,14 0 0 1 24,10 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,30 L34,30 L34,40 L28,40 Z M42,30 L48,30 L48,40 L42,40 Z M56,30 L62,30 L62,40 L56,40 Z M70,30 L76,30 L76,40 L70,40 Z M28,46 L34,46 L34,56 L28,56 Z M42,46 L48,46 L48,56 L42,56 Z M70,46 L76,46 L76,56 L70,56 Z M28,62 L34,62 L34,72 L28,72 Z M56,62 L62,62 L62,72 L56,72 Z M70,62 L76,62 L76,72 L70,72 Z" />
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M40,68 L44,72 L54,58 L58,62 L44,80 L36,72 Z" />
+</vector>
