@@ -1,6 +1,5 @@
 package com.caityuantong.app.ui
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,18 +20,9 @@ import com.caityuantong.app.data.express.ParcelStatus
 @Composable
 fun ExpressPanel(ui: ExpressUi, onOpen: () -> Unit) {
     val pending = ui.parcels.count { !it.picked && it.status == ParcelStatus.PENDING_PICKUP && it.pickupCode.isNotBlank() }
-    val transit = ui.parcels.count { it.status == ParcelStatus.IN_TRANSIT && !it.picked }
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("快递取件", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    "取件码 · 物流通知聚合 · 官方身份码入口",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text("快递取件", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             if (pending > 0) {
                 Pill("$pending 件待取", Color(0xFFB3631A), Color(0xFFFFF1D6))
             }
@@ -40,14 +30,6 @@ fun ExpressPanel(ui: ExpressUi, onOpen: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             PrimaryButton("进入快递中心", Modifier.weight(1f), onClick = onOpen)
-        }
-        if (transit > 0) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "$transit 件运输中 · 在快递中心查看最新通知状态",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

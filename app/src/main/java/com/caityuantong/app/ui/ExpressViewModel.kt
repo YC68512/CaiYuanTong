@@ -62,9 +62,9 @@ class ExpressViewModel(app: Application) : AndroidViewModel(app) {
             it.copy(
                 parcels = sorted(store.load()), messageIsError = false,
                 message = when {
-                    res.added && parsed.pickupCode.isBlank() -> "已识别运单号 ${parsed.trackingNo}；通知里没有取件码，请到菜鸟驿站查询取件码"
+                    res.added && parsed.pickupCode.isBlank() -> "已添加运单号 ${parsed.trackingNo}，还没有取件码"
                     res.added -> "已识别并添加：${parsed.company} · $summary"
-                    res.updated && parsed.pickupCode.isBlank() -> "已更新物流状态；还没有取件码，可到菜鸟驿站查询"
+                    res.updated && parsed.pickupCode.isBlank() -> "已更新物流状态，还没有取件码"
                     res.updated -> "已更新已有的快递记录（补全了地点、取件提醒或物流状态）"
                     else -> "这条快递信息已经在列表里了，没有重复添加"
                 },

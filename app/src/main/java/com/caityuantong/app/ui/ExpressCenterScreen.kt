@@ -69,7 +69,6 @@ private data class OfficialIdentity(
     val appName: String,
     val packageName: String,
     val uris: List<String>,
-    val hint: String,
 )
 
 private val TAOBAO_IDENTITY = OfficialIdentity(
@@ -78,7 +77,6 @@ private val TAOBAO_IDENTITY = OfficialIdentity(
     uris = listOf(
         "taobao://m.taobao.com/tbopen/index.html?h5Url=https://pages-fast.m.taobao.com/wow/z/uniapp/1011717/last-mile-fe/end-collect-platform/identity-code",
     ),
-    hint = "打开淘宝 App 的菜鸟驿站身份码；直达失败时会自动打开淘宝首页。",
 )
 
 private val PINDUODUO_IDENTITY = OfficialIdentity(
@@ -88,7 +86,6 @@ private val PINDUODUO_IDENTITY = OfficialIdentity(
         "pinduoduo://com.xunmeng.pinduoduo/mdkd/package?tab=ID_CODE&entry_source=11",
         "pinduoduo://com.xunmeng.pinduoduo/mdkd/package?tab=ID_CODE",
     ),
-    hint = "打开拼多多 App 的驿站身份码；直达失败时会自动打开拼多多首页。",
 )
 
 /**
@@ -178,8 +175,7 @@ private fun NotificationAccessCard(listenerEnabled: Boolean) {
             Column(Modifier.weight(1f)) {
                 Text("自动聚合快递通知", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(
-                    if (listenerEnabled) "已开启 · 只在本机解析，不保存通知原文"
-                    else "未开启（可选）· 支持菜鸟、拼多多、京东、顺丰和微信物流助手",
+                    if (listenerEnabled) "已开启" else "未开启",
                     style = MaterialTheme.typography.labelSmall,
                     color = if (listenerEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -205,6 +201,18 @@ private fun UiMessage(ui: ExpressUi) {
 }
 
 @Composable
+private fun ExpressEmpty(icon: String, title: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 30.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(icon, fontSize = 40.sp)
+        Spacer(Modifier.height(8.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
 private fun PendingSection(
     vm: ExpressViewModel,
     ui: ExpressUi,
@@ -217,11 +225,7 @@ private fun PendingSection(
     NotificationAccessCard(listenerEnabled)
     UiMessage(ui)
     if (pending.isEmpty()) {
-        EmptyState(
-            icon = "📦",
-            title = "还没有待取件",
-            body = "开启通知使用权后会自动收集快递通知；也可以粘贴取件短信或物流通知手动添加。",
-        )
+        ExpressEmpty("📦", "还没有待取件")
     } else {
         pending.forEach { PendingCard(it, vm, ctx) }
     }
@@ -244,11 +248,7 @@ private fun TransitSection(
     NotificationAccessCard(listenerEnabled)
     UiMessage(ui)
     if (transit.isEmpty()) {
-        EmptyState(
-            icon = "🚚",
-            title = "没有运输中的快递",
-            body = "这里只汇总本机收到的物流通知，不查询完整物流轨迹；已签收或已取件的记录在「已签收」里。",
-        )
+        ExpressEmpty("🚚", "没有运输中的快递")
     } else {
         transit.forEach { TransitCard(it, vm, ctx) }
     }
@@ -263,11 +263,7 @@ private fun ArchivedSection(vm: ExpressViewModel, ui: ExpressUi) {
         .sortedByDescending { it.updatedAt }
     UiMessage(ui)
     if (archived.isEmpty()) {
-        EmptyState(
-            icon = "✅",
-            title = "还没有已签收或已取件的记录",
-            body = "取件后点「标记已取」，或收到签收通知后，包裹会归档到这里。",
-        )
+        ExpressEmpty("✅", "还没有已签收或已取件的记录")
     } else {
         archived.forEach { ArchivedCard(it, vm, ctx) }
     }
@@ -354,12 +350,6 @@ private fun TransitCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                "这条记录只有运单号。财院通无法替你向菜鸟查询取件码，请复制单号到菜鸟驿站小程序查询。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Spacer(Modifier.height(4.dp))
         }
         Text(
@@ -381,11 +371,11 @@ private fun TransitCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
         if (p.trackingNo.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
             OutlineButton(
-                "复制单号并去菜鸟查取件码",
+                "复制单号并打开淘宝",
                 Modifier.fillMaxWidth(),
                 onClick = {
                     copyExpressText(ctx, "运单号", p.trackingNo)
-                    openOfficialIdentity(ctx, TAOBAO_IDENTITY)
+                    openCainiaoEntry(ctx)
                 },
             )
         }
@@ -449,23 +439,11 @@ private fun ArchivedCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
 
 @Composable
 private fun IdentitySection(ctx: Context) {
-    Text("身份码由官方 App 实时生成", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-    Spacer(Modifier.height(6.dp))
-    Text(
-        "淘宝和拼多多的驿站身份码会动态刷新，财院通不读取、不保存，只提供官方 App 的一键快捷入口。如果官方直达入口失效，会自动打开官方 App 首页，请按平时的方式进入驿站身份码向工作人员出示。",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    Text("官方身份码", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
     Spacer(Modifier.height(8.dp))
     IdentityCard(ctx, TAOBAO_IDENTITY)
     Spacer(Modifier.height(8.dp))
     IdentityCard(ctx, PINDUODUO_IDENTITY)
-    Spacer(Modifier.height(8.dp))
-    Text(
-        "提示：身份码是官方账号下的动态凭证，不能截图长期保存；请以官方页面实际显示为准。",
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 @Composable
@@ -479,9 +457,7 @@ private fun IdentityCard(ctx: Context, entry: OfficialIdentity) {
     ) {
         Column(Modifier.padding(14.dp)) {
             Text(entry.appName + " · 驿站身份码", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(Modifier.height(4.dp))
-            Text(entry.hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             PrimaryButton(
                 text = if (installed) "一键打开${entry.appName}身份码" else "未安装${entry.appName}",
                 modifier = Modifier.fillMaxWidth(),
@@ -530,6 +506,17 @@ private fun openOfficialIdentity(ctx: Context, entry: OfficialIdentity) {
         }
     }
     Toast.makeText(ctx, "未安装${entry.appName}，请先安装官方 App", Toast.LENGTH_LONG).show()
+}
+
+private fun openCainiaoEntry(ctx: Context) {
+    for (pkg in listOf("com.taobao.taobao", "com.cainiao.wireless")) {
+        val launch = try { ctx.packageManager.getLaunchIntentForPackage(pkg) } catch (_: Exception) { null }
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (tryStartActivity(ctx, launch)) return
+        }
+    }
+    Toast.makeText(ctx, "未安装淘宝或菜鸟 App", Toast.LENGTH_LONG).show()
 }
 
 private fun copyExpressText(ctx: Context, label: String, value: String) {
@@ -583,7 +570,7 @@ private fun AddExpressDialog(vm: ExpressViewModel, onDismiss: () -> Unit) {
         confirmButton = {
             AppDialogPrimary("识别并添加", onClick = {
                 if (vm.addFromText(text)) onDismiss()
-                else error = "没识别到取件码或运单号。请粘贴包含取件码的取件通知，或包含运单号的物流通知；原文不会被保存。"
+                else error = "没识别到取件码或运单号"
             })
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
