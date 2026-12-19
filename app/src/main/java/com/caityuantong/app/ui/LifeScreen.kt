@@ -75,6 +75,7 @@ fun LifeScreen(
     var showCardHistory by rememberSaveable { mutableStateOf(false) }
     var showLaundryScan by rememberSaveable { mutableStateOf(false) }
     var showExpress by rememberSaveable { mutableStateOf(false) }
+    var showElectricityWeb by rememberSaveable { mutableStateOf(false) }
     // 滚动位置提升到这里：从百科/地图/办事入口返回时仍停留在生活页底部，不用重新往下滑
     val lifeScroll = rememberScrollState()
     // 通知点击直达洗衣房：记录洗衣房在滚动内容中的偏移，必要时等布局完成后滚动过去。
@@ -104,6 +105,10 @@ fun LifeScreen(
             // 取消/返回后立即刷新一次，待支付与进行中卡片马上反映官方最新状态
             laundryVm.refresh()
         })
+        return
+    }
+    if (showElectricityWeb) {
+        CampusElectricityWebScreen(cardVm, onBack = { showElectricityWeb = false; cardVm.refreshElectricity() })
         return
     }
     if (showExpress) {
@@ -143,7 +148,7 @@ fun LifeScreen(
             LaundryPanel(laundryVm, laundryUi, onOpenScan = { showLaundryScan = true })
         }
         ExpressPanel(eUi, onOpen = { showExpress = true })
-        CampusCardPanel(cardVm, cUi, onOpenPay = { showPayCode = true }, onOpenHistory = { showCardHistory = true })
+        CampusCardPanel(cardVm, cUi, onOpenPay = { showPayCode = true }, onOpenHistory = { showCardHistory = true }, onOpenElectricitySettings = { showElectricityWeb = true })
         WaterPanel(waterVm, waterUi)
         // 低频工具收成宫格，不再和实时状态卡混排
         ToolGrid(

@@ -48,7 +48,7 @@ private fun shortTime(t: String): String {
 
 /** 生活页「校园一卡通」：只读展示余额、卡状态、最近消费与充值记录；付款码只在学校官方页面实时生成。 */
 @Composable
-fun CampusCardPanel(vm: CampusCardViewModel, ui: CampusCardUi, onOpenPay: () -> Unit = {}, onOpenHistory: () -> Unit = {}) {
+fun CampusCardPanel(vm: CampusCardViewModel, ui: CampusCardUi, onOpenPay: () -> Unit = {}, onOpenHistory: () -> Unit = {}, onOpenElectricitySettings: () -> Unit = {}) {
     var tab by remember { mutableStateOf(CardRecordTab.CONSUMPTION) }
     // 与「学习通待办与通知」一致：默认收起流水，只保留摘要；点整行再展开
     var recordsExpanded by remember { mutableStateOf(false) }
@@ -149,11 +149,19 @@ fun CampusCardPanel(vm: CampusCardViewModel, ui: CampusCardUi, onOpenPay: () -> 
             val electricity = ui.electricity
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        "郑东宿舍电费",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "郑东宿舍电费",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(
+                            onClick = onOpenElectricitySettings,
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                            modifier = Modifier.height(26.dp),
+                        ) { Text("切换", fontSize = 12.sp) }
+                    }
                     Spacer(Modifier.height(2.dp))
                     Text(
                         electricity?.roomName ?: "未读取",
