@@ -20,7 +20,7 @@ import com.caityuantong.app.data.express.ParcelStatus
  */
 @Composable
 fun ExpressPanel(ui: ExpressUi, onOpen: () -> Unit) {
-    val pending = ui.parcels.count { !it.picked && it.status == ParcelStatus.PENDING_PICKUP }
+    val pending = ui.parcels.count { !it.picked && it.status == ParcelStatus.PENDING_PICKUP && it.pickupCode.isNotBlank() }
     val transit = ui.parcels.count { it.status == ParcelStatus.IN_TRANSIT && !it.picked }
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {

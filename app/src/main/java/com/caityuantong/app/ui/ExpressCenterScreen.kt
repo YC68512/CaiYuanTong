@@ -212,7 +212,7 @@ private fun PendingSection(
     listenerEnabled: Boolean,
     onAdd: () -> Unit,
 ) {
-    val pending = ui.parcels.filter { !it.picked && it.status == ParcelStatus.PENDING_PICKUP }
+    val pending = ui.parcels.filter { !it.picked && it.status == ParcelStatus.PENDING_PICKUP && it.pickupCode.isNotBlank() }
         .sortedByDescending { it.updatedAt }
     NotificationAccessCard(listenerEnabled)
     UiMessage(ui)
@@ -237,8 +237,10 @@ private fun TransitSection(
     listenerEnabled: Boolean,
     onAdd: () -> Unit,
 ) {
-    val transit = ui.parcels.filter { it.status == ParcelStatus.IN_TRANSIT && !it.picked }
-        .sortedByDescending { it.updatedAt }
+    val transit = ui.parcels.filter {
+        !it.picked && (it.status == ParcelStatus.IN_TRANSIT ||
+            (it.status == ParcelStatus.PENDING_PICKUP && it.pickupCode.isBlank()))
+    }.sortedByDescending { it.updatedAt }
     NotificationAccessCard(listenerEnabled)
     UiMessage(ui)
     if (transit.isEmpty()) {
@@ -337,11 +339,29 @@ private fun TransitCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Pill(p.company, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer)
             Spacer(Modifier.width(6.dp))
-            Text(p.status.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text(
+                if (p.pickupCode.isBlank() && p.status == ParcelStatus.PENDING_PICKUP) "待查取件码" else p.status.label,
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
+            )
             Spacer(Modifier.weight(1f))
             Text(formatExpressTime(p.updatedAt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(6.dp))
+        if (p.pickupCode.isBlank()) {
+            Text(
+                "还没有取件码",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                "这条记录只有运单号。财院通无法替你向菜鸟查询取件码，请复制单号到菜鸟驿站小程序查询。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+        }
         Text(
             if (p.trackingNo.isNotBlank()) "运单号：${p.trackingNo}" else "运单号：未识别",
             style = MaterialTheme.typography.titleSmall,
@@ -358,13 +378,18 @@ private fun TransitCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
             Spacer(Modifier.height(2.dp))
             Text("来源：" + p.source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (p.trackingNo.isNotBlank()) {
+            Spacer(Modifier.height(6.dp))
+            OutlineButton(
+                "复制单号并去菜鸟查取件码",
+                Modifier.fillMaxWidth(),
+                onClick = {
+                    copyExpressText(ctx, "运单号", p.trackingNo)
+                    openOfficialIdentity(ctx, TAOBAO_IDENTITY)
+                },
+            )
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (p.trackingNo.isNotBlank()) {
-                TextButton(
-                    onClick = { copyExpressText(ctx, "运单号", p.trackingNo) },
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                ) { Text("复制运单号", fontSize = 13.sp) }
-            }
             Spacer(Modifier.weight(1f))
             TextButton(
                 onClick = { vm.remove(p.id) },

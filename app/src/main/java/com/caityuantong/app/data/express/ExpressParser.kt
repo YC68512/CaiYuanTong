@@ -122,7 +122,8 @@ object ExpressParser {
         val raw = text.replace('\u00A0', ' ').replace('\u3000', ' ').trim()
         if (raw.length < 4) return null
         val code = extractCode(raw)
-        val tracking = extractTrackingNo(raw)
+        // 手动粘贴允许纯数字/带承运公司名的运单号（如韵达 15 位单号）；通知仍要求明确标签或常见前缀，避免误抓订单号。
+        val tracking = extractTrackingNo(raw, allowBareNumeric = sourcePackage == null)
         if (code == null && tracking == null) return null
         val fromPackage = sourcePackage?.let { companyForPackage(it) }
         val company = when {
@@ -177,11 +178,20 @@ object ExpressParser {
         return null
     }
 
-    private fun extractTrackingNo(text: String): String? {
+    private fun extractTrackingNo(text: String, allowBareNumeric: Boolean = false): String? {
         for (regex in listOf(TRACKING_LABELED, TRACKING_PREFIX)) {
             for (m in regex.findAll(text)) {
                 val c = m.groupValues.getOrNull(1)?.trim()?.uppercase(Locale.ROOT) ?: continue
                 if (isValidTracking(c)) return c
+            }
+        }
+        if (allowBareNumeric) {
+            val trimmed = text.trim()
+            if (Regex("""^\d{12,20}$""").matches(trimmed) && isValidTracking(trimmed)) return trimmed
+            val carrierWord = Regex("""韵达|圆通|中通|申通|顺丰|京东|极兔|邮政|EMS|德邦|菜鸟""", RegexOption.IGNORE_CASE)
+            if (carrierWord.containsMatchIn(trimmed)) {
+                val numbers = Regex("""(?<!\d)\d{12,20}(?!\d)""").findAll(trimmed).map { it.value }.toList()
+                if (numbers.size == 1 && isValidTracking(numbers[0])) return numbers[0]
             }
         }
         return null

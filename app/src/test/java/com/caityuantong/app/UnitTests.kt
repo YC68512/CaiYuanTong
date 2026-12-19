@@ -543,6 +543,24 @@ class UnitTests {
         assertFalse(parser.isWeChatLogisticsAssistant("交易通知：拼单成功，预计后天送达"))
     }
 
+    @Test fun expressParseNoticeAcceptsBareYundaTrackingNumberOnManualPaste() {
+        val parser = com.caityuantong.app.data.express.ExpressParser
+        val bare = parser.parseNotice("465969874647994")
+        assertNotNull(bare); bare!!
+        assertEquals("465969874647994", bare.trackingNo)
+        assertTrue(bare.pickupCode.isEmpty())
+        assertEquals(com.caityuantong.app.data.express.ParcelStatus.IN_TRANSIT, bare.status)
+
+        val withCarrier = parser.parseNotice("韵达快递 465969874647994")
+        assertNotNull(withCarrier); withCarrier!!
+        assertEquals("465969874647994", withCarrier.trackingNo)
+        assertEquals("韵达速递", withCarrier.carrier)
+
+        // 通知来源仍不接受无标签的纯数字，避免把订单号当成运单号
+        assertNull(parser.parseNotice("465969874647994", "com.tencent.mm", "微信物流助手"))
+        assertNull(parser.parseNotice("13800138000"))
+    }
+
     // ---------------- 个性化：昵称、问候语与设置清洗（纯本地） ----------------
     @Test fun personalizerGreetingUsesNicknameAndStyle() {
         val s = com.caityuantong.app.data.personalization.PersonalizationSettings()
