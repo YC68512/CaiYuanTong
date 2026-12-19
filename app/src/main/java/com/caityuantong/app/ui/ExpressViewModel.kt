@@ -20,7 +20,7 @@ data class ExpressUi(
     val messageIsError: Boolean = false,
 )
 
-/** 快递取件（生活页内）：本机记录 + 手动粘贴识别；自动通知由 ExpressNotificationListener 写入同一个仓库。 */
+/** 快递中心：本机记录 + 手动粘贴识别；自动通知由 ExpressNotificationListener 写入同一个仓库。 */
 class ExpressViewModel(app: Application) : AndroidViewModel(app) {
     private val ctx = app.applicationContext
     private val store = ExpressStore(ctx)
@@ -54,16 +54,17 @@ class ExpressViewModel(app: Application) : AndroidViewModel(app) {
 
     /** @return 是否识别成功（识别成功后的去重/更新/新增结果通过 message 提示）。 */
     fun addFromText(text: String): Boolean {
-        val parsed = ExpressParser.parse(text, sourcePackage = null, sourceLabel = "手动粘贴") ?: return false
+        val parsed = ExpressParser.parseNotice(text, sourcePackage = null, sourceLabel = "手动粘贴") ?: return false
         val res = store.addParsed(parsed)
         ExpressStore.notifyChanged(ctx)
+        val summary = if (parsed.pickupCode.isNotBlank()) "取件码 ${parsed.pickupCode}" else "运单 ${parsed.trackingNo}"
         _ui.update {
             it.copy(
                 parcels = sorted(store.load()), messageIsError = false,
                 message = when {
-                    res.added -> "已识别并添加：${parsed.company} · 取件码 ${parsed.pickupCode}"
-                    res.updated -> "已更新已有的取件信息（补全了地点或取件提醒）"
-                    else -> "这个取件码已经在列表里了，没有重复添加"
+                    res.added -> "已识别并添加：${parsed.company} · $summary"
+                    res.updated -> "已更新已有的快递记录（补全了地点、取件提醒或物流状态）"
+                    else -> "这条快递信息已经在列表里了，没有重复添加"
                 },
             )
         }

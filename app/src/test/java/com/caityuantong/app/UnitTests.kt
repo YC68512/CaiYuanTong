@@ -487,6 +487,62 @@ class UnitTests {
         assertNotNull(p); assertEquals("顺丰", p!!.company)
     }
 
+    @Test fun expressParseNoticeAggregatesTrackingAndStatus() {
+        val parser = com.caityuantong.app.data.express.ExpressParser
+        val transit = parser.parseNotice(
+            "【物流助手】您的快递已发货，承运：中通快递，运单号：75312345678901，正在运输中。",
+            "com.tencent.mm", "微信物流助手",
+        )
+        assertNotNull(transit); transit!!
+        assertEquals("物流助手", transit.company)
+        assertEquals("中通快递", transit.carrier)
+        assertEquals("75312345678901", transit.trackingNo)
+        assertEquals(com.caityuantong.app.data.express.ParcelStatus.IN_TRANSIT, transit.status)
+        assertEquals("微信物流助手", transit.source)
+        assertTrue(transit.pickupCode.isEmpty())
+
+        val signed = parser.parseNotice("您的快递已签收，顺丰速运 SF1234567890123", "com.tencent.mm", "微信物流助手")
+        assertNotNull(signed); signed!!
+        assertEquals(com.caityuantong.app.data.express.ParcelStatus.SIGNED, signed.status)
+        assertEquals("顺丰速运", signed.carrier)
+        assertEquals("SF1234567890123", signed.trackingNo)
+
+        val returned = parser.parseNotice("您的快递已退回，中通快递运单号 75312345678902", "com.tencent.mm", "微信物流助手")
+        assertNotNull(returned)
+        assertEquals(com.caityuantong.app.data.express.ParcelStatus.RETURNED, returned!!.status)
+    }
+
+    @Test fun expressParseNoticeKeepsPickupCodeAndTrackingNumberTogether() {
+        val parser = com.caityuantong.app.data.express.ExpressParser
+        val p = parser.parseNotice("【菜鸟驿站】您的包裹已到东苑菜鸟驿站，取件码 12-3-4567，运单号：SF1234567890123，请及时取件。")
+        assertNotNull(p); p!!
+        assertEquals("12-3-4567", p.pickupCode)
+        assertEquals("SF1234567890123", p.trackingNo)
+        assertEquals(com.caityuantong.app.data.express.ParcelStatus.PENDING_PICKUP, p.status)
+        assertTrue(p.station.contains("东苑菜鸟驿站"))
+        assertEquals("菜鸟", p.company)
+        assertEquals("顺丰速运", p.carrier)
+    }
+
+    @Test fun expressParseNoticeRejectsTextWithoutIdentifierAndIgnoresPhone() {
+        val parser = com.caityuantong.app.data.express.ExpressParser
+        assertNull(parser.parseNotice("您的快递已发货，请耐心等待"))
+        assertNull(parser.parseNotice("中通快递优惠券，点击领取"))
+        assertNull(parser.parseNotice("取件码：暂无"))
+        assertNull(parser.parseNotice(""))
+        // 旧的 parse 只接受取件码；只有运单号的物流通知不能被当成取件通知
+        assertNull(parser.parse("物流助手：中通快递 运单号：75312345678901"))
+        val p = parser.parseNotice("您的快递已发出，联系电话 13800138000，运单号：75312345678901")
+        assertNotNull(p); assertEquals("75312345678901", p!!.trackingNo)
+    }
+
+    @Test fun expressWeChatOnlyAllowsLogisticsAssistantText() {
+        val parser = com.caityuantong.app.data.express.ExpressParser
+        assertTrue(parser.isWeChatLogisticsAssistant("物流助手\n您的快递已发出"))
+        assertFalse(parser.isWeChatLogisticsAssistant("张三：晚上吃什么"))
+        assertFalse(parser.isWeChatLogisticsAssistant("交易通知：拼单成功，预计后天送达"))
+    }
+
     // ---------------- 个性化：昵称、问候语与设置清洗（纯本地） ----------------
     @Test fun personalizerGreetingUsesNicknameAndStyle() {
         val s = com.caityuantong.app.data.personalization.PersonalizationSettings()

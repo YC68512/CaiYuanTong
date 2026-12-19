@@ -28,17 +28,22 @@ object ExpressNotificationAccess {
 }
 
 /**
- * 可选功能：自动读取四家快递 App 的取件通知。
+ * 可选功能：自动读取快递相关通知，做本机聚合。
  * 只有在用户在系统设置里主动授予「通知使用权」后才会收到回调。
- * 只处理菜鸟 / 拼多多 / 京东 / 顺丰这四个包名的通知；其他 App 的通知直接忽略，不记录、不上传。
- * 只保存解析出的公司、驿站、取件码、截止提示，不保存通知原文；日志也不打印取件码或通知内容。
+ *  - 菜鸟 / 拼多多 / 京东 / 顺丰：只处理这四个包名的通知；
+ *  - 微信：只处理标题或正文明确包含「物流助手」的快递服务通知，普通聊天和其他公众号一律忽略；
+ *  - 只保存解析出的公司、驿站、取件码、截止提示、运单号、状态和来源，不保存通知原文；
+ *  - 不保存完整物流轨迹，不联网，不上传；日志也不打印取件码、运单号或通知内容。
  */
 class ExpressNotificationListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         try {
-            val pkg = sbn?.packageName ?: return
-            val label = ExpressParser.companyForPackage(pkg) ?: return
-            val n = sbn.notification ?: return
+            val notification = sbn ?: return
+            val pkg = notification.packageName ?: return
+            val fromApp = ExpressParser.companyForPackage(pkg)
+            val isWeChat = pkg == ExpressParser.WECHAT_PACKAGE
+            if (fromApp == null && !isWeChat) return
+            val n = notification.notification ?: return
             val extras = n.extras ?: return
             val parts = LinkedHashSet<String>()
             fun add(v: CharSequence?) {
@@ -51,10 +56,18 @@ class ExpressNotificationListener : NotificationListenerService() {
             add(extras.getCharSequence(Notification.EXTRA_SUB_TEXT))
             extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.forEach { add(it) }
             if (parts.isEmpty()) return
-            val parsed = ExpressParser.parse(parts.joinToString("\n"), sourcePackage = pkg, sourceLabel = "${label}通知") ?: return
-            val result = ExpressStore(this).addParsed(parsed)
+            val joined = parts.joinToString("\n")
+            if (isWeChat && !ExpressParser.isWeChatLogisticsAssistant(joined)) return
+            val label = fromApp ?: "物流助手"
+            val parsed = ExpressParser.parseNotice(
+                joined,
+                sourcePackage = pkg,
+                sourceLabel = if (isWeChat) "微信物流助手" else "${label}通知",
+            ) ?: return
+            val now = notification.postTime.takeIf { it > 0L } ?: System.currentTimeMillis()
+            val result = ExpressStore(this).addParsed(parsed, now = now)
             if (result.added || result.updated) {
-                AppLog.i("快递通知：已从「$label」通知本机记录取件信息（不记原文/取件码）")
+                AppLog.i("快递通知：已从「$label」通知本机聚合快递信息（不记原文/取件码/运单号）")
                 ExpressStore.notifyChanged(this)
             }
         } catch (e: Exception) {
