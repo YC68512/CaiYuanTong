@@ -79,6 +79,16 @@ private val TAOBAO_IDENTITY = OfficialIdentity(
     ),
 )
 
+// 淘宝内菜鸟驿站小程序首页（含搜索框、待取件列表和底部身份码入口），不是身份码页。
+private val TAOBAO_CAINIAO_HOME = OfficialIdentity(
+    appName = "淘宝",
+    packageName = "com.taobao.taobao",
+    uris = listOf(
+        "taobao://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fpages-fast.m.taobao.com%2Fwow%2Fz%2Funiapp%2F1100333%2Flast-mile-fe%2Fm-end-school-tab%2Fhome",
+        "tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fpages-fast.m.taobao.com%2Fwow%2Fz%2Funiapp%2F1100333%2Flast-mile-fe%2Fm-end-school-tab%2Fhome",
+    ),
+)
+
 private val PINDUODUO_IDENTITY = OfficialIdentity(
     appName = "拼多多",
     packageName = "com.xunmeng.pinduoduo",
@@ -371,7 +381,7 @@ private fun TransitCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
         if (p.trackingNo.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
             OutlineButton(
-                "复制单号并打开淘宝",
+                "复制单号并去菜鸟查取件码",
                 Modifier.fillMaxWidth(),
                 onClick = {
                     copyExpressText(ctx, "运单号", p.trackingNo)
@@ -509,6 +519,18 @@ private fun openOfficialIdentity(ctx: Context, entry: OfficialIdentity) {
 }
 
 private fun openCainiaoEntry(ctx: Context) {
+    // 优先直达淘宝里的菜鸟驿站小程序首页；失败才退回打开官方 App 首页。
+    for (uri in TAOBAO_CAINIAO_HOME.uris) {
+        val withPackage = Intent(Intent.ACTION_VIEW, Uri.parse(uri)).apply {
+            setPackage(TAOBAO_CAINIAO_HOME.packageName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (tryStartActivity(ctx, withPackage)) return
+        val withoutPackage = Intent(Intent.ACTION_VIEW, Uri.parse(uri)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (tryStartActivity(ctx, withoutPackage)) return
+    }
     for (pkg in listOf("com.taobao.taobao", "com.cainiao.wireless")) {
         val launch = try { ctx.packageManager.getLaunchIntentForPackage(pkg) } catch (_: Exception) { null }
         if (launch != null) {
