@@ -150,7 +150,7 @@ fun CampusCardPanel(vm: CampusCardViewModel, ui: CampusCardUi, onOpenPay: () -> 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "郑东宿舍电费 · 空调",
+                        "郑东宿舍电费",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

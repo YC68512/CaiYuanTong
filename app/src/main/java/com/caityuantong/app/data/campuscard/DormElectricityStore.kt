@@ -2,7 +2,7 @@ package com.caityuantong.app.data.campuscard
 
 import android.content.Context
 
-/** 本机保存最近一次读取到的郑东宿舍空调电费，用于离线时显示上次结果。 */
+/** 本机保存最近一次读取到的郑东宿舍电费（空调或照明），用于离线时显示上次结果。 */
 class DormElectricityStore(ctx: Context) {
     private val prefs = ctx.applicationContext.getSharedPreferences("cy_dorm_electricity_v1", Context.MODE_PRIVATE)
 

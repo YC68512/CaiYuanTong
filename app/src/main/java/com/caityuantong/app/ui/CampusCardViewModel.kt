@@ -41,7 +41,7 @@ data class CampusCardUi(
     val historyLoading: Boolean = false,
     val historyLoadingMore: Boolean = false,
     val historyError: String? = null,
-    /** 郑东宿舍空调电费：最近一次只读结果 / 本机缓存。 */
+    /** 郑东宿舍电费（空调或照明）：最近一次只读结果 / 本机缓存。 */
     val electricity: DormElectricity? = null,
     val electricityLoading: Boolean = false,
     val electricityError: String? = null,
@@ -129,7 +129,7 @@ class CampusCardViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * 郑东校区学生宿舍空调电费只读刷新（feeitemid=410）。
+     * 郑东校区学生宿舍电费只读刷新（feeitemid=410）。官方会返回当前绑定的空调或照明房间。
      * 仅调用官方 GET 查询余额，不调用缴费、金额、下单、绑定或解绑接口；成功后只保存房间名、剩余电量和时间。
      */
     fun refreshElectricity() {
