@@ -69,6 +69,16 @@ class CampusCardNativeClient {
         return out.toString()
     }
 
+    /**
+     * 郑东校区学生宿舍电费（feeitemid=410）只读查询。
+     * 只调用官方 GET 余额接口，不调用任何缴费、金额、订单或绑定/解绑接口。
+     * 返回 HTTP 状态和原始 JSON 文本，解析在 CampusCardParser 中完成。
+     */
+    fun fetchDormElectricity(session: CampusCardSession): Pair<Int, String> {
+        val raw = get("/charge/feeitem/getThirdDataByFeeItemId?feeitemid=410", session)
+        return raw.status to raw.text
+    }
+
     /** 分页读取官方个人流水（全部类型），只做 GET 查询；返回 HTTP 状态和原始 JSON 文本。 */
     fun fetchTurnoverPage(session: CampusCardSession, current: Int, size: Int = 50): Pair<Int, String> {
         val raw = get("/berserker-search/search/personal/turnover?size=$size&current=$current", session)

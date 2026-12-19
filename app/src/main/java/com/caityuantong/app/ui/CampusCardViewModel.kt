@@ -11,6 +11,8 @@ import com.caityuantong.app.data.campuscard.CampusCardQueryResult
 import com.caityuantong.app.data.campuscard.CampusCardRecord
 import com.caityuantong.app.data.campuscard.CampusCardSession
 import com.caityuantong.app.data.campuscard.CampusCardSummary
+import com.caityuantong.app.data.campuscard.DormElectricity
+import com.caityuantong.app.data.campuscard.DormElectricityStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +41,10 @@ data class CampusCardUi(
     val historyLoading: Boolean = false,
     val historyLoadingMore: Boolean = false,
     val historyError: String? = null,
+    /** 郑东宿舍空调电费：最近一次只读结果 / 本机缓存。 */
+    val electricity: DormElectricity? = null,
+    val electricityLoading: Boolean = false,
+    val electricityError: String? = null,
 )
 
 /**
@@ -47,6 +53,7 @@ data class CampusCardUi(
  */
 class CampusCardViewModel(app: Application) : AndroidViewModel(app) {
     private val store = SecureSessionStore(app)
+    private val electricityStore = DormElectricityStore(app)
     private val native = CampusCardNativeClient()
     private var session: CampusCardSession? = null
     private val _ui = MutableStateFlow(CampusCardUi())
@@ -56,7 +63,7 @@ class CampusCardViewModel(app: Application) : AndroidViewModel(app) {
         val saved = store.loadCampusCard()
         if (saved != null) {
             session = saved
-            _ui.value = CampusCardUi(paymentReady = true)
+            _ui.value = CampusCardUi(paymentReady = true, electricity = electricityStore.load())
             AppLog.i("一卡通：已恢复本机加密会话，开始原生只读刷新")
             refresh()
         }
@@ -99,6 +106,7 @@ class CampusCardViewModel(app: Application) : AndroidViewModel(app) {
         if (s == null) { openWeb(); return }
         if (_ui.value.loading) return
         _ui.update { it.copy(loading = true, error = null, webError = null) }
+        refreshElectricity()
         viewModelScope.launch {
             val bundle = withContext(Dispatchers.IO) { runCatching { native.fetchBundle(s) }.getOrElse { "" } }
             val parsed = parseBundle(bundle)
@@ -108,13 +116,50 @@ class CampusCardViewModel(app: Application) : AndroidViewModel(app) {
             } else if (parsed.notLoggedIn) {
                 session = null
                 store.clearCampusCard()
-                _ui.update { it.copy(loading = false, summary = null, consumption = emptyList(), recharge = emptyList(), error = "一卡通登录已过期，请重新在官方网页登录。", showWeb = false, paymentReady = false, allRecords = emptyList(), historyTotal = null, historyPages = null, historyLoadedPages = 0, historyHasMore = false, historyLoading = false, historyLoadingMore = false, historyError = null) }
+                _ui.update { it.copy(loading = false, summary = null, consumption = emptyList(), recharge = emptyList(), error = "一卡通登录已过期，请重新在官方网页登录。", showWeb = false, paymentReady = false, allRecords = emptyList(), historyTotal = null, historyPages = null, historyLoadedPages = 0, historyHasMore = false, historyLoading = false, historyLoadingMore = false, historyError = null, electricity = null, electricityLoading = false, electricityError = null) }
+                electricityStore.clear()
             } else {
                 val msg = parsed.error ?: "一卡通这次没读到，请检查网络后重试。"
                 _ui.update { cur ->
                     if (cur.summary != null) cur.copy(loading = false, error = "这次更新没成功，下面仍是上次结果：$msg")
                     else cur.copy(loading = false, error = msg, showWeb = false)
                 }
+            }
+        }
+    }
+
+    /**
+     * 郑东校区学生宿舍空调电费只读刷新（feeitemid=410）。
+     * 仅调用官方 GET 查询余额，不调用缴费、金额、下单、绑定或解绑接口；成功后只保存房间名、剩余电量和时间。
+     */
+    fun refreshElectricity() {
+        val s = session ?: return
+        if (_ui.value.electricityLoading) return
+        _ui.update { it.copy(electricityLoading = true, electricityError = null) }
+        viewModelScope.launch {
+            val raw = withContext(Dispatchers.IO) {
+                runCatching { native.fetchDormElectricity(s) }.getOrElse { 0 to "" }
+            }
+            if (session !== s) return@launch
+            val parsed = if (raw.first == 401) {
+                com.caityuantong.app.data.campuscard.DormElectricityQueryResult(notLoggedIn = true, error = "登录已失效")
+            } else {
+                withContext(Dispatchers.Default) { CampusCardParser.parseDormElectricity(raw.second) }
+            }
+            if (parsed.info != null) {
+                electricityStore.save(parsed.info)
+                _ui.update { it.copy(electricity = parsed.info, electricityLoading = false, electricityError = null) }
+                AppLog.i("宿舍电费：已更新")
+            } else {
+                if (parsed.notLoggedIn || parsed.notBound) electricityStore.clear()
+                _ui.update {
+                    it.copy(
+                        electricityLoading = false,
+                        electricity = if (parsed.notBound || parsed.notLoggedIn) null else it.electricity,
+                        electricityError = parsed.error,
+                    )
+                }
+                AppLog.i("宿舍电费：未更新 ${parsed.error.orEmpty()}")
             }
         }
     }
@@ -147,6 +192,7 @@ class CampusCardViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             applySuccess(parsed)
+            if (session != null) refreshElectricity()
         }
     }
 
@@ -235,6 +281,7 @@ class CampusCardViewModel(app: Application) : AndroidViewModel(app) {
     fun logout() {
         session = null
         store.clearCampusCard()
+        electricityStore.clear()
         _ui.value = CampusCardUi()
         AppLog.i("一卡通：已退出，加密网页会话已清除")
     }

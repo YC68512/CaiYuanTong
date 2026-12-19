@@ -906,6 +906,23 @@ class UnitTests {
         assertEquals(null, com.caityuantong.app.data.campuscard.CampusCardParser.parseTurnoverPage("""{"code":200,"data":{"total":"0"}}"""))
     }
 
+    @Test fun dormElectricityParserReadsAirConditionerBalanceAndRoom() {
+        val body = """{"msg":"success","code":200,"map":{"showData":{"信息":"信息: 当前剩余电量为123.45度"},"data":{"buildingName":"测试苑1号楼","floorName":"1层","roomName":"测试苑1-101空调"}}}"""
+        val r = com.caityuantong.app.data.campuscard.CampusCardParser.parseDormElectricity(body, 1700000000000L)
+        val info = r.info ?: error("dorm electricity not parsed: ${r.error}")
+        assertEquals("测试苑1-101空调", info.roomName)
+        assertEquals(123.45, info.balance, 0.0001)
+        assertEquals("度", info.unit)
+        assertEquals(1700000000000L, info.updatedAt)
+
+        val notBound = com.caityuantong.app.data.campuscard.CampusCardParser.parseDormElectricity("""{"code":200,"map":{"showData":{},"data":{}}}""")
+        assertTrue(notBound.notBound); assertEquals(null, notBound.info)
+        val expired = com.caityuantong.app.data.campuscard.CampusCardParser.parseDormElectricity("""{"code":401,"msg":"expired"}""")
+        assertTrue(expired.notLoggedIn); assertEquals(null, expired.info)
+        val bad = com.caityuantong.app.data.campuscard.CampusCardParser.parseDormElectricity("""{"code":200,"map":{"showData":{"信息":"暂无数据"},"data":{"roomName":"测试苑1-102空调"}}}""")
+        assertEquals(null, bad.info); assertNotNull(bad.error)
+    }
+
     @Test fun laundryQrExtractsOnlyDeviceParamFromOfficialMachineCodes() {
         val q = com.caityuantong.app.data.laundry.LaundryQr
         assertEquals("abc+123=", q.extractNqt("https://userapi.qiekj.com/goods/scan?NQT=abc%2B123%3D&from=qr"))

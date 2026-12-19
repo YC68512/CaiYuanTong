@@ -43,6 +43,24 @@ data class CampusCardTurnoverPage(
 )
 
 /**
+ * 郑东校区学生宿舍空调电费的本机缓存（只读）。
+ * 只保存最近一次从官方接口读到的房间名称、剩余电量和读取时间，不保存缴费人姓名、账号、缴费密码等信息。
+ */
+data class DormElectricity(
+    val roomName: String,
+    val balance: Double,
+    val unit: String = "度",
+    val updatedAt: Long = 0L,
+)
+
+data class DormElectricityQueryResult(
+    val info: DormElectricity? = null,
+    val error: String? = null,
+    val notLoggedIn: Boolean = false,
+    val notBound: Boolean = false,
+)
+
+/**
  * 解析官方「慧新e校」H5 只读接口返回。
  * 只提取余额、卡状态和流水展示字段；不保留 token、卡号全量、订单号等。
  */
@@ -163,6 +181,39 @@ object CampusCardParser {
             out.add(CampusCardRecord(title = title, amount = cents / 100.0, income = income, time = time, category = category, fee = fee))
         }
         return out
+    }
+
+    /**
+     * 解析郑东校区学生宿舍电费（feeitemid=410）只读接口。
+     * 只取 showData.信息 里的剩余电量数字和 data.roomName（当前绑定的空调房间）。
+     */
+    fun parseDormElectricity(jsonText: String, now: Long = System.currentTimeMillis()): DormElectricityQueryResult {
+        val root = runCatching { JSONObject(jsonText) }.getOrNull()
+            ?: return DormElectricityQueryResult(error = "电费返回内容无法识别")
+        val code = root.optInt("code", 0)
+        if (code == 401) return DormElectricityQueryResult(notLoggedIn = true, error = "登录已失效")
+        if (code != 200) {
+            val msg = root.optString("msg").trim()
+            if (msg.contains("未绑定") || msg.contains("绑定")) {
+                return DormElectricityQueryResult(notBound = true, error = "还没有绑定电费房间")
+            }
+            return DormElectricityQueryResult(error = "电费读取失败" + if (msg.isNotBlank()) "：$msg" else "")
+        }
+        val map = root.optJSONObject("map")
+            ?: return DormElectricityQueryResult(error = "电费返回内容为空")
+        val infoText = map.optJSONObject("showData")?.optString("信息").orEmpty()
+        val data = map.optJSONObject("data")
+        val roomName = data?.optString("roomName").orEmpty().trim()
+        if (infoText.isBlank() && roomName.isBlank()) {
+            return DormElectricityQueryResult(notBound = true, error = "还没有绑定电费房间")
+        }
+        val balance = Regex("""剩余电量\s*(?:为|是)?\s*[:：]?\s*([-+]?\d+(?:\.\d+)?)""")
+            .find(infoText)?.groupValues?.getOrNull(1)?.toDoubleOrNull()
+            ?: return DormElectricityQueryResult(error = "没有识别到剩余电量")
+        if (roomName.isBlank()) return DormElectricityQueryResult(error = "没有识别到房间名称")
+        return DormElectricityQueryResult(
+            info = DormElectricity(roomName = roomName, balance = balance, unit = "度", updatedAt = now),
+        )
     }
 
     private fun number(o: JSONObject?, vararg keys: String): Double? {

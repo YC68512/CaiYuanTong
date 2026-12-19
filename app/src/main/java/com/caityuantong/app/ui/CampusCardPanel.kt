@@ -143,6 +143,35 @@ fun CampusCardPanel(vm: CampusCardViewModel, ui: CampusCardUi, onOpenPay: () -> 
                     modifier = Modifier.height(30.dp),
                 ) { Text(if (ui.loading) "读取中…" else "重新读取", fontSize = 12.sp) }
             }
+            Spacer(Modifier.height(8.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            Spacer(Modifier.height(8.dp))
+            val electricity = ui.electricity
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "郑东宿舍电费 · 空调",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        electricity?.roomName ?: "未读取",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (electricity != null) "${money(electricity.balance)} ${electricity.unit}" else "--",
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             Spacer(Modifier.height(6.dp))
             // 整行可点：收起时仍能看到近期消费/充值条数，展开后才占空间显示页签与流水
             Row(
