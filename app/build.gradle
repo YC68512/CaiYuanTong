@@ -24,8 +24,8 @@ android {
         applicationId "com.caityuantong.app"
         minSdk 26
         targetSdk 36
-        versionCode 84
-        versionName "0.40.0"
+        versionCode 85
+        versionName "0.41.0"
     }
 
     signingConfigs {

@@ -1,6 +1,7 @@
 package com.caityuantong.app.laundry
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -148,6 +149,7 @@ object LaundryFinishReminder {
 
     private fun label(raw: String?): String = raw.orEmpty().trim().takeUnless { it.equals("null", ignoreCase = true) }.orEmpty()
 
+    @SuppressLint("MissingPermission")
     private fun notifyComplete(ctx: Context, key: String): Boolean {
         if (!hasNotificationPermission(ctx)) return false
         val p = prefs(ctx)

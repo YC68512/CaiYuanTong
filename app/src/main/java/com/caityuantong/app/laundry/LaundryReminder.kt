@@ -1,6 +1,7 @@
 package com.caityuantong.app.laundry
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -137,6 +138,7 @@ object LaundryReminder {
     }
 
     /** @return true 已交给通知栏；false 表示无通知权限或被系统拒绝。 */
+    @SuppressLint("MissingPermission")
     fun notifyIdle(ctx: Context, shopName: String, idle: Int, total: Int): Boolean {
         if (!hasNotificationPermission(ctx)) return false
         return try {
@@ -161,6 +163,7 @@ object LaundryReminder {
         }
     }
 
+    @SuppressLint("MissingPermission")
     private fun notifyPaused(ctx: Context) {
         if (!hasNotificationPermission(ctx)) return
         runCatching {

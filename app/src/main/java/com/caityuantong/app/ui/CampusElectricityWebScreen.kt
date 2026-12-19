@@ -40,6 +40,51 @@ private const val ELECTRICITY_HOME = "https://$ELECTRICITY_HOST/"
 private const val ELECTRICITY_URL = "https://$ELECTRICITY_HOST/charge/feeitem/toAppitem?feeitemid=410"
 
 /**
+ * 只在财院通内嵌的官方电费页面生效的只读保护：
+ * 隐藏“立即缴费/确认缴费/立即支付”按钮并拦截其点击，房间选择、余额和账单明细保持官方原样。
+ * 财院通本身也不调用缴费、金额、订单接口。
+ */
+private val ELECTRICITY_READ_ONLY_JS = """
+(function(){
+  if (window.__cytReadOnlyHooked) { try { window.__cytHidePay && window.__cytHidePay(); } catch(e){} return; }
+  window.__cytReadOnlyHooked = true;
+  function isPayText(t){ return t === '立即缴费' || t === '确认缴费' || t === '立即支付'; }
+  window.__cytHidePay = function(){
+    try {
+      var all = document.querySelectorAll('button, a, [role="button"], div, span');
+      for (var i=0;i<all.length;i++){
+        var el=all[i];
+        if (el.children && el.children.length) continue;
+        var t=(el.textContent||'').trim();
+        if (!isPayText(t)) continue;
+        var p=el;
+        for (var k=0;k<4 && p.parentElement;k++){
+          var par=p.parentElement;
+          if ((par.textContent||'').trim() !== t) break;
+          p=par;
+        }
+        p.style.setProperty('display','none','important');
+        p.setAttribute('aria-hidden','true');
+      }
+    } catch(e) {}
+  };
+  document.addEventListener('click', function(e){
+    try {
+      var n=e.target;
+      while(n && n!==document.body){
+        var t=(n.textContent||'').trim();
+        if (isPayText(t)) { e.preventDefault(); e.stopImmediatePropagation(); return false; }
+        n=n.parentElement;
+      }
+    } catch(e){}
+  }, true);
+  try { new MutationObserver(window.__cytHidePay).observe(document.documentElement,{childList:true,subtree:true,characterData:true}); } catch(e){}
+  window.__cytHidePay();
+  setInterval(window.__cytHidePay, 800);
+})();
+""".trimIndent()
+
+/**
  * 郑东校区学生宿舍电费官方页面（校内嵌 WebView）。
  * 只用于在财院通内调整“我的房间”（空调/照明）并查看余额；复用本机已加密保存的一卡通会话。
  * 不调用缴费、金额或订单接口；官方页面内的操作仍由用户本人在官方页面完成。
@@ -133,6 +178,7 @@ fun CampusElectricityWebScreen(vm: CampusCardViewModel, onBack: () -> Unit) {
                                     val uri = runCatching { Uri.parse(url ?: "") }.getOrNull()
                                     if (uri?.host == ELECTRICITY_HOST && uri.path.orEmpty().contains("charge")) {
                                         AppLog.i("宿舍电费：进入官方电费页面")
+                                        view?.evaluateJavascript(ELECTRICITY_READ_ONLY_JS, null)
                                         Handler(Looper.getMainLooper()).postDelayed({
                                             if (vm.currentSession() != null) vm.refreshElectricity()
                                         }, 1200)
