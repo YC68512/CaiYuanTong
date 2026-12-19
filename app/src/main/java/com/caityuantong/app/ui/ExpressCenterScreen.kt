@@ -79,15 +79,6 @@ private val TAOBAO_IDENTITY = OfficialIdentity(
     ),
 )
 
-// 淘宝内菜鸟驿站小程序首页（含搜索框、待取件列表和底部身份码入口），不是身份码页。
-private val TAOBAO_CAINIAO_HOME = OfficialIdentity(
-    appName = "淘宝",
-    packageName = "com.taobao.taobao",
-    uris = listOf(
-        "taobao://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fpages-fast.m.taobao.com%2Fwow%2Fz%2Funiapp%2F1100333%2Flast-mile-fe%2Fm-end-school-tab%2Fhome",
-        "tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fpages-fast.m.taobao.com%2Fwow%2Fz%2Funiapp%2F1100333%2Flast-mile-fe%2Fm-end-school-tab%2Fhome",
-    ),
-)
 
 private val PINDUODUO_IDENTITY = OfficialIdentity(
     appName = "拼多多",
@@ -240,7 +231,7 @@ private fun PendingSection(
         pending.forEach { PendingCard(it, vm, ctx) }
     }
     Spacer(Modifier.height(6.dp))
-    OutlineButton("粘贴取件或物流通知", Modifier.fillMaxWidth(), onClick = onAdd)
+    OutlineButton("粘贴取件通知", Modifier.fillMaxWidth(), onClick = onAdd)
 }
 
 @Composable
@@ -263,7 +254,7 @@ private fun TransitSection(
         transit.forEach { TransitCard(it, vm, ctx) }
     }
     Spacer(Modifier.height(6.dp))
-    OutlineButton("粘贴取件或物流通知", Modifier.fillMaxWidth(), onClick = onAdd)
+    OutlineButton("粘贴取件通知", Modifier.fillMaxWidth(), onClick = onAdd)
 }
 
 @Composable
@@ -377,17 +368,6 @@ private fun TransitCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
         if (p.source.isNotBlank()) {
             Spacer(Modifier.height(2.dp))
             Text("来源：" + p.source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (p.trackingNo.isNotBlank()) {
-            Spacer(Modifier.height(6.dp))
-            OutlineButton(
-                "复制单号并去菜鸟查取件码",
-                Modifier.fillMaxWidth(),
-                onClick = {
-                    copyExpressText(ctx, "运单号", p.trackingNo)
-                    openCainiaoEntry(ctx)
-                },
-            )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
@@ -518,29 +498,6 @@ private fun openOfficialIdentity(ctx: Context, entry: OfficialIdentity) {
     Toast.makeText(ctx, "未安装${entry.appName}，请先安装官方 App", Toast.LENGTH_LONG).show()
 }
 
-private fun openCainiaoEntry(ctx: Context) {
-    // 优先直达淘宝里的菜鸟驿站小程序首页；失败才退回打开官方 App 首页。
-    for (uri in TAOBAO_CAINIAO_HOME.uris) {
-        val withPackage = Intent(Intent.ACTION_VIEW, Uri.parse(uri)).apply {
-            setPackage(TAOBAO_CAINIAO_HOME.packageName)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        if (tryStartActivity(ctx, withPackage)) return
-        val withoutPackage = Intent(Intent.ACTION_VIEW, Uri.parse(uri)).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        if (tryStartActivity(ctx, withoutPackage)) return
-    }
-    for (pkg in listOf("com.taobao.taobao", "com.cainiao.wireless")) {
-        val launch = try { ctx.packageManager.getLaunchIntentForPackage(pkg) } catch (_: Exception) { null }
-        if (launch != null) {
-            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (tryStartActivity(ctx, launch)) return
-        }
-    }
-    Toast.makeText(ctx, "未安装淘宝或菜鸟 App", Toast.LENGTH_LONG).show()
-}
-
 private fun copyExpressText(ctx: Context, label: String, value: String) {
     try {
         val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -563,13 +520,13 @@ private fun AddExpressDialog(vm: ExpressViewModel, onDismiss: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     AppAlertDialog(
         onDismissRequest = onDismiss,
-        title = { AppDialogTitle("粘贴取件或物流通知") },
+        title = { AppDialogTitle("粘贴取件通知") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it; error = null },
-                    placeholder = { Text("粘贴取件短信、物流通知或运单号文字", fontSize = 12.sp) },
+                    placeholder = { Text("粘贴取件短信或通知内容", fontSize = 12.sp) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
                     shape = Shapes.field,
@@ -592,7 +549,7 @@ private fun AddExpressDialog(vm: ExpressViewModel, onDismiss: () -> Unit) {
         confirmButton = {
             AppDialogPrimary("识别并添加", onClick = {
                 if (vm.addFromText(text)) onDismiss()
-                else error = "没识别到取件码或运单号"
+                else error = "没识别到取件码"
             })
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },

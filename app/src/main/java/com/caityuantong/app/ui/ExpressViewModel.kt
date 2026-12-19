@@ -52,21 +52,18 @@ class ExpressViewModel(app: Application) : AndroidViewModel(app) {
         _ui.update { it.copy(parcels = sorted(store.load())) }
     }
 
-    /** @return 是否识别成功（识别成功后的去重/更新/新增结果通过 message 提示）。 */
+    /** @return 是否识别成功（手动只添加包含取件码的取件通知；物流状态由通知自动聚合）。 */
     fun addFromText(text: String): Boolean {
-        val parsed = ExpressParser.parseNotice(text, sourcePackage = null, sourceLabel = "手动粘贴") ?: return false
+        val parsed = ExpressParser.parse(text, sourcePackage = null, sourceLabel = "手动粘贴") ?: return false
         val res = store.addParsed(parsed)
         ExpressStore.notifyChanged(ctx)
-        val summary = if (parsed.pickupCode.isNotBlank()) "取件码 ${parsed.pickupCode}" else "运单 ${parsed.trackingNo}"
         _ui.update {
             it.copy(
                 parcels = sorted(store.load()), messageIsError = false,
                 message = when {
-                    res.added && parsed.pickupCode.isBlank() -> "已添加运单号 ${parsed.trackingNo}，还没有取件码"
-                    res.added -> "已识别并添加：${parsed.company} · $summary"
-                    res.updated && parsed.pickupCode.isBlank() -> "已更新物流状态，还没有取件码"
-                    res.updated -> "已更新已有的快递记录（补全了地点、取件提醒或物流状态）"
-                    else -> "这条快递信息已经在列表里了，没有重复添加"
+                    res.added -> "已识别并添加：${parsed.company} · 取件码 ${parsed.pickupCode}"
+                    res.updated -> "已更新已有的取件信息"
+                    else -> "这个取件码已经在列表里了，没有重复添加"
                 },
             )
         }
