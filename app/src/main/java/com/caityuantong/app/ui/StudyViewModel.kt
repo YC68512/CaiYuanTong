@@ -1,9 +1,12 @@
 package com.caityuantong.app.ui
 
 import android.app.Application
+import android.webkit.CookieManager
+import android.webkit.WebSettings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.caityuantong.app.core.AppLog
+import com.caityuantong.app.core.SecureSessionStore
 import com.caityuantong.app.data.TermPrefs
 import com.caityuantong.app.data.TimetableStore
 import com.caityuantong.app.data.jwxt.AcademicProgress
@@ -11,10 +14,17 @@ import com.caityuantong.app.data.jwxt.CreditCategory
 import com.caityuantong.app.data.jwxt.ExamItem
 import com.caityuantong.app.data.jwxt.GradeItem
 import com.caityuantong.app.data.jwxt.JwxtAllFetchScript
+import com.caityuantong.app.data.jwxt.JwxtClient
+import com.caityuantong.app.data.jwxt.JwxtException
 import com.caityuantong.app.data.jwxt.JwxtQueries
+import com.caityuantong.app.data.jwxt.JwxtRoomsStore
 import com.caityuantong.app.data.jwxt.RoomItem
 import com.caityuantong.app.data.jwxt.RoomQuery
+import com.caityuantong.app.data.jwxt.SavedRooms
+import com.caityuantong.app.data.jwxt.TermSpec
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -50,6 +60,8 @@ data class StudyUi(
     val roomsQueriedAt: Long = 0L,
     /** 空闲教室结果区域是否已收起（只影响显示）。 */
     val roomsCollapsed: Boolean = false,
+    /** 正在用已保存的教务会话自动刷新空闲教室（不打开网页）。 */
+    val roomsRefreshing: Boolean = false,
     // ---------------- 教务 · 一次读取全部（成绩+绩点、考试、空闲教室） ----------------
     /** 当前学期成绩缓存（切换「当前学期/全部学期」不必重新登录）。 */
     val gradesCurrent: List<GradeItem>? = null,
@@ -70,12 +82,102 @@ data class StudyUi(
 
 class StudyViewModel(app: Application) : AndroidViewModel(app) {
     private val ctx = app.applicationContext
+    private val secureStore = SecureSessionStore(ctx)
+    private val roomsStore = JwxtRoomsStore(ctx)
+    private var roomsAutoJob: Job? = null
     private val _ui = MutableStateFlow(StudyUi())
     val ui: StateFlow<StudyUi> = _ui
 
     init {
         // 空闲教室默认条件：当前教学周、今天、上午第 1-4 节（可在页面上改）
         _ui.value = _ui.value.copy(roomsQuery = defaultRoomQuery())
+        // 恢复上次空闲教室结果与条件，打开页面先用缓存展示，过期或条件变化时再自动刷新。
+        val saved = roomsStore.load()
+        if (saved != null) {
+            val parsed = runCatching { JwxtQueries.parseRooms(saved.itemsJson) }.getOrNull()
+            if (parsed != null) {
+                _ui.value = _ui.value.copy(
+                    roomsQuery = saved.query, rooms = parsed, roomsTotal = saved.total ?: parsed.size,
+                    roomsQueriedAt = saved.queriedAt,
+                )
+            }
+        }
+        // 若此前已在官方 WebView 登录过教务，抓取已有域名 Cookie 供空闲教室自动刷新复用。
+        if (secureStore.loadJwxtWebSession() == null) {
+            runCatching {
+                val cm = CookieManager.getInstance()
+                try { cm.flush() } catch (_: Exception) { }
+                val cookie = cm.getCookie("https://xk.huel.edu.cn").orEmpty()
+                if (cookie.contains("JSESSIONID")) {
+                    secureStore.saveJwxtWebSession(cookie, WebSettings.getDefaultUserAgent(ctx))
+                }
+            }
+        }
+    }
+
+    /** 保存教务网页会话（JSESSIONID），供空闲教室自动刷新使用；不保存密码。 */
+    fun adoptJwxtWebSession(cookieHeader: String, userAgent: String) {
+        if (cookieHeader.isBlank() || !cookieHeader.contains("JSESSIONID")) return
+        secureStore.saveJwxtWebSession(cookieHeader, userAgent)
+        AppLog.i("教务空闲教室：已加密保存网页会话供自动刷新")
+    }
+
+    /** 自动刷新空闲教室的最小间隔：30 分钟。进入页面/回到前台超过这个时间就刷新。 */
+    private val roomsStaleMs = 30L * 60 * 1000
+
+    /** 用户进入空闲教室标签或回到该页面时调用：有缓存且未过期则只展示缓存；已登录过教务则后台刷新。 */
+    fun autoRefreshRoomsIfNeeded() {
+        val cur = _ui.value
+        if (cur.tab != StudyTab.ROOMS && cur.rooms == null) return
+        if (secureStore.loadJwxtWebSession() == null) return
+        if (cur.rooms != null && cur.roomsQueriedAt > 0 && System.currentTimeMillis() - cur.roomsQueriedAt < roomsStaleMs) return
+        scheduleRoomsAutoRefresh(0)
+    }
+
+    /** 条件变化后自动刷新（约 600ms 防抖，避免连续点加减号时反复请求）。 */
+    private fun scheduleRoomsAutoRefresh(delayMs: Long) {
+        val session = secureStore.loadJwxtWebSession() ?: return
+        roomsAutoJob?.cancel()
+        roomsAutoJob = viewModelScope.launch {
+            if (delayMs > 0) delay(delayMs)
+            if (_ui.value.parsing || _ui.value.roomsRefreshing) return@launch
+            val q = _ui.value.roomsQuery
+            val term = TermPrefs.guess(ctx)
+            _ui.update { it.copy(roomsRefreshing = true, roomsError = null) }
+            try {
+                val json = withContext(Dispatchers.IO) {
+                    val client = JwxtClient()
+                    client.useWebViewCookies(session.first, session.second)
+                    client.fetchEmptyRooms(q, TermSpec(term.xnm, term.term))
+                }
+                val parsed = withContext(Dispatchers.Default) { JwxtQueries.parseRooms(json) }
+                if (parsed == null) {
+                    _ui.update { it.copy(roomsRefreshing = false, roomsError = "空闲教室自动刷新返回异常，请点「登录并读取全部」重试。") }
+                    return@launch
+                }
+                val now = System.currentTimeMillis()
+                val total = runCatching { org.json.JSONObject(json).optInt("totalCount", parsed.size) }.getOrDefault(parsed.size)
+                if (_ui.value.roomsQuery != q) {
+                    _ui.update { it.copy(roomsRefreshing = false) }
+                    return@launch
+                }
+                roomsStore.save(SavedRooms(q, term.xnm, term.term, json, total, now))
+                _ui.update {
+                    it.copy(
+                        rooms = parsed, roomsTotal = total, roomsError = null,
+                        roomsQueriedAt = now, roomsCollapsed = false, roomsRefreshing = false,
+                    )
+                }
+                AppLog.i("空闲教室自动刷新：完成，${parsed.size} 间，条件=第${q.week}周 周${q.day} 第${q.startPeriod}-${q.endPeriod}节")
+            } catch (e: JwxtException.SessionExpired) {
+                secureStore.clearJwxtWebSession()
+                _ui.update { it.copy(roomsRefreshing = false, roomsError = "空闲教室自动刷新失败：教务登录已失效，请点「登录并读取全部」重新登录。") }
+                AppLog.i("空闲教室自动刷新：教务会话已过期")
+            } catch (e: Exception) {
+                _ui.update { it.copy(roomsRefreshing = false, roomsError = "空闲教室自动刷新失败，请稍后重试或点「登录并读取全部」。") }
+                AppLog.w("空闲教室自动刷新失败：${e.javaClass.simpleName}")
+            }
+        }
     }
 
     private fun defaultRoomQuery(): RoomQuery {
@@ -90,7 +192,10 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectTab(t: StudyTab) = _ui.update { it.copy(tab = t) }
     /** 所有「教务查询」入口统一走同一个登录页、同一次读取：成绩+绩点+考试+空闲教室一次取回。 */
-    fun openJwxtWeb() = _ui.update { it.copy(showJwxtWeb = true, jwxtError = null) }
+    fun openJwxtWeb() {
+        roomsAutoJob?.cancel()
+        _ui.update { it.copy(showJwxtWeb = true, jwxtError = null, roomsRefreshing = false) }
+    }
     fun closeJwxtWeb() = _ui.update { it.copy(showJwxtWeb = false, parsing = false) }
     fun openGradesWeb() = openJwxtWeb()
     fun closeGradesWeb() = closeJwxtWeb()
@@ -111,6 +216,7 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
         val start = q.startPeriod.coerceIn(1, 13)
         val end = q.endPeriod.coerceIn(start, 13)
         _ui.update { it.copy(roomsQuery = RoomQuery(week, day, start, end), rooms = null, roomsTotal = null, roomsError = null, roomsQueriedAt = 0L) }
+        scheduleRoomsAutoRefresh(600)
     }
 
     /** 切换成绩范围：CURRENT=当前学期，ALL=全部；用同一次统一读取缓存的两份成绩直接切换，不需要再登录。 */
@@ -329,11 +435,14 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
             val complete = expectedRaw <= 0 || rawRead >= expectedRaw || (totalPage != null && totalPage > 0 && pagesRead >= totalPage)
             val shownTotal = if (complete) parsed.size else expectedRaw
             val q = _ui.value.roomsQuery
+            val queriedAt = System.currentTimeMillis()
+            val term = TermPrefs.guess(ctx)
+            runCatching { roomsStore.save(SavedRooms(q, term.xnm, term.term, json, shownTotal, queriedAt)) }
             AppLog.i("空闲教室查询：第${q.week}周 周${q.day} 第${q.startPeriod}-${q.endPeriod}节，原始记录 $rawRead/$expectedRaw 条（${pagesRead} 页），去重后 ${parsed.size} 间，已读全=$complete，尝试=${root?.optString("attempts").orEmpty()} 使用学期代码=${root?.optString("usedXqm").orEmpty()} 校区代码=${root?.optString("usedXqh").orEmpty()} 字段=${root?.optString("lastKeys").orEmpty()} 每页条数=${pageLog.take(120)} 分页元信息=${meta.take(160)} 字段名=${root?.optString("itemKeys").orEmpty().take(300)} 尝试明细=${root?.optString("detail").orEmpty().take(180)}")
             _ui.update {
                 it.copy(
                     parsing = false, rooms = parsed, roomsTotal = shownTotal, roomsError = null,
-                    showRoomsWeb = false, roomsQueriedAt = System.currentTimeMillis(), roomsCollapsed = false,
+                    showRoomsWeb = false, roomsQueriedAt = queriedAt, roomsCollapsed = false, roomsRefreshing = false,
                 )
             }
         }

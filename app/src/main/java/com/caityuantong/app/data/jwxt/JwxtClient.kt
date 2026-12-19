@@ -340,6 +340,89 @@ class JwxtClient(
         return checkedQueryJson(r, "考试")
     }
 
+    /**
+     * 只读：查询空闲教室（自动刷新使用）。复用当前网页会话；
+     * 按官方页面相同规则试探校区/学期代码并分页，返回合并后的 {"items":[...],"totalCount":N} JSON。
+     * 不调用任何写接口。
+     */
+    fun fetchEmptyRooms(query: RoomQuery, term: TermSpec): String {
+        val client = session ?: throw JwxtException.SessionExpired("还没登录教务")
+        val ua = webViewUa.ifBlank { DESKTOP_UA }
+        val xqms = listOf(termCode(term.term), "12", "3", "16").distinct()
+        val xqhs = listOf("1", "2", "01", "02").distinct()
+        val zcd = 1 shl (query.week.coerceIn(1, 25) - 1)
+        val jcd = ((query.startPeriod - 1) until query.endPeriod.coerceAtMost(13)).fold(0) { acc, bit -> acc or (1 shl bit) }
+        val refer = "$baseUrl/jwglxt/cdjy/cdjy_cxKxcdlb.html?gnmkdm=N2155&layout=default"
+        val url = "$baseUrl/jwglxt/cdjy/cdjy_cxKxcdlb.html?doType=query&gnmkdm=N2155"
+        var sawValidJson = false
+        for (xqh in xqhs) {
+            for (xqm in xqms) {
+                val all = JSONArray()
+                val seen = HashSet<String>()
+                var total = -1
+                var stop = false
+                for (page in 1..30) {
+                    if (stop) break
+                    val form = FormBody.Builder()
+                        .add("zd_fzdm", "N211205-kxcdlb").add("xnm", term.xnm.toString()).add("xqm", xqm).add("xqh_id", xqh)
+                        .add("jyfs", "0").add("syr", "").add("syrxm", "").add("cdmc", "").add("qszws", "").add("jszws", "")
+                        .add("cdlb_id", "").add("cdejlb_id", "").add("cd_id", "").add("lh", "").add("cdjylx", "")
+                        .add("sfbhkc", "").add("sfkpk", "").add("sfkjy", "")
+                        .add("zcd", zcd.toString()).add("xqj", query.day.toString()).add("jcd", jcd.toString())
+                        .add("sidx", "cdbh").add("sord", "asc").add("page", page.toString()).add("rows", "20")
+                        .add("queryModel.showCount", "20").add("queryModel.currentPage", page.toString())
+                        .build()
+                    val r = try {
+                        exec(
+                            client,
+                            Request.Builder().url(url).header("User-Agent", ua).header("Referer", refer)
+                                .header("X-Requested-With", "XMLHttpRequest").post(form).build(),
+                            "8-空闲教室",
+                        )
+                    } catch (e: Exception) {
+                        stop = true
+                        break
+                    }
+                    if (r.finalUrl.contains("login_slogin", ignoreCase = true) || (r.body.contains("login_slogin") && !r.body.trim().startsWith("{"))) {
+                        throw JwxtException.SessionExpired("教务会话已过期")
+                    }
+                    val obj = runCatching { JSONObject(r.body) }.getOrNull()
+                    if (obj == null) {
+                        stop = true
+                        break
+                    }
+                    val arr = obj.optJSONArray("items") ?: obj.optJSONArray("rows")
+                    if (arr == null) {
+                        stop = true
+                        break
+                    }
+                    sawValidJson = true
+                    if (arr.length() == 0) break
+                    var added = 0
+                    for (i in 0 until arr.length()) {
+                        val item = arr.optJSONObject(i) ?: continue
+                        val key = item.toString()
+                        if (seen.add(key)) {
+                            all.put(item)
+                            added += 1
+                        }
+                    }
+                    val tc = obj.optString("totalCount").toIntOrNull() ?: obj.optInt("totalCount", 0)
+                    val rc = obj.optString("records").toIntOrNull() ?: obj.optInt("records", 0)
+                    if (tc > 0) total = tc else if (rc > 0) total = rc
+                    if (added == 0) stop = true
+                    if (total > 0 && all.length() >= total) stop = true
+                    if (page < 30) runCatching { Thread.sleep(50) }
+                }
+                if (all.length() > 0) {
+                    return JSONObject().put("items", all).put("totalCount", if (total > 0) total else all.length()).toString()
+                }
+            }
+        }
+        if (!sawValidJson) throw JwxtException.Network("空闲教室接口没有返回有效数据")
+        return JSONObject().put("items", JSONArray()).put("totalCount", 0).toString()
+    }
+
     private fun checkedQueryJson(r: HttpResult, what: String): String {
         val text = r.body.trim()
         if (text.startsWith("{") && (text.contains("\"items\"") || text.contains("\"totalResult\"") || text.contains("\"totalSize\""))) return text

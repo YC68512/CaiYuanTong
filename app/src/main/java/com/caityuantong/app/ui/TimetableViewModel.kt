@@ -6,6 +6,7 @@ import android.os.Looper
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.caityuantong.app.core.AppLog
+import com.caityuantong.app.core.SecureSessionStore
 import com.caityuantong.app.data.AccountPrefs
 import com.caityuantong.app.data.Course
 import com.caityuantong.app.data.CourseEditLogic
@@ -175,6 +176,7 @@ class TimetableViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         AppLog.i("手动读取课表：用网页会话取课表（Cookie 名：${cookieHeader.split(";").mapNotNull { it.substringBefore("=").trim().ifBlank { null } }.joinToString(",")}）")
+        runCatching { SecureSessionStore(ctx).saveJwxtWebSession(cookieHeader, userAgent) }
         _ui.update { it.copy(syncing = true, loginHint = "正在读取课表…", error = null, errorKind = null) }
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { doSyncWithCookies(cookieHeader, userAgent) }

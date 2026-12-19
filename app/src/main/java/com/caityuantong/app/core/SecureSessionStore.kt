@@ -77,6 +77,35 @@ class SecureSessionStore(context: Context) {
 
     fun clearCampusCard() = clear(SLOT_CAMPUS_CARD)
 
+    /** 学习通自动刷新会话：只保存 WebView 登录后的 Cookie 串，加密保存。 */
+    fun saveXuexitongCookie(cookie: String) {
+        putEncrypted(SLOT_XUEXITONG, JSONObject().put("cookie", cookie).put("savedAt", System.currentTimeMillis()).toString())
+    }
+
+    fun loadXuexitongCookie(): String? {
+        val obj = getDecrypted(SLOT_XUEXITONG) ?: return null
+        return obj.optString("cookie").takeIf { it.isNotBlank() }
+    }
+
+    fun clearXuexitongCookie() = clear(SLOT_XUEXITONG)
+
+    /** 教务空闲教室自动刷新会话：Cookie 串与对应 WebView UA，加密保存。 */
+    fun saveJwxtWebSession(cookie: String, userAgent: String) {
+        putEncrypted(
+            SLOT_JWXT,
+            JSONObject().put("cookie", cookie).put("userAgent", userAgent).put("savedAt", System.currentTimeMillis()).toString(),
+        )
+    }
+
+    fun loadJwxtWebSession(): Pair<String, String>? {
+        val obj = getDecrypted(SLOT_JWXT) ?: return null
+        val cookie = obj.optString("cookie")
+        if (cookie.isBlank()) return null
+        return cookie to obj.optString("userAgent")
+    }
+
+    fun clearJwxtWebSession() = clear(SLOT_JWXT)
+
     private fun clear(slot: String) {
         prefs.edit().remove(slot).apply()
     }
@@ -143,5 +172,7 @@ class SecureSessionStore(context: Context) {
         private const val SLOT_WATER = "water"
         private const val SLOT_LAUNDRY = "laundry"
         private const val SLOT_CAMPUS_CARD = "campus_card"
+        private const val SLOT_XUEXITONG = "xuexitong_cookie"
+        private const val SLOT_JWXT = "jwxt_web_session"
     }
 }

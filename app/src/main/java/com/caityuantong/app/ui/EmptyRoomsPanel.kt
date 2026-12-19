@@ -17,10 +17,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +47,15 @@ private val ROOM_DAY_SHORT = listOf("一", "二", "三", "四", "五", "六", "�
 fun EmptyRoomsPanel(vm: StudyViewModel, ui: StudyUi) {
     val q = ui.roomsQuery
     var showAll by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(Unit) { vm.autoRefreshRoomsIfNeeded() }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) vm.autoRefreshRoomsIfNeeded()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     SectionCard {
         Text("空闲教室查询", style = MaterialTheme.typography.titleMedium)
@@ -96,9 +110,14 @@ fun EmptyRoomsPanel(vm: StudyViewModel, ui: StudyUi) {
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium,
         )
         Spacer(Modifier.height(8.dp))
+        val busy = ui.parsing || ui.roomsRefreshing
         PrimaryButton(
-            text = when { ui.parsing -> "正在读取全部…"; ui.rooms == null -> "登录并读取全部"; else -> "重新读取全部" },
-            enabled = !ui.parsing, onClick = { vm.openJwxtWeb() },
+            text = when {
+                busy -> "正在更新…"
+                ui.rooms == null -> "登录并读取全部"
+                else -> "重新读取全部"
+            },
+            enabled = !busy, onClick = { vm.openJwxtWeb() },
         )
         if (ui.roomsError != null) {
             Spacer(Modifier.height(6.dp))

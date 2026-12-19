@@ -98,6 +98,7 @@ fun StudyScreen(
             onResult = { vm.onJwxtAllJson(it) }, onDismissError = { vm.openJwxtWeb() },
             onExit = { vm.closeJwxtWeb() },
             timeoutPolls = 180,
+            onSession = { cookie, ua -> vm.adoptJwxtWebSession(cookie, ua) },
         )
         return
     }

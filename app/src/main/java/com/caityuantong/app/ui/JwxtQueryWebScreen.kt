@@ -66,6 +66,8 @@ fun JwxtQueryWebScreen(
     onExit: () -> Unit,
     /** 最多轮询多少次（每 0.5 秒一次）。空闲教室要试探校区/学期代码并分页，给更长的等待时间。 */
     timeoutPolls: Int = 16,
+    /** 网页加载完成时回传教务 Cookie 串和 WebView UA，用于加密保存并自动刷新空闲教室。 */
+    onSession: (cookieHeader: String, userAgent: String) -> Unit = { _, _ -> },
 ) {
     var progress by remember { mutableStateOf(0) }
     var currentUrl by remember { mutableStateOf(JWXT_LOGIN_URL) }
@@ -235,6 +237,13 @@ fun JwxtQueryWebScreen(
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     progress = 100; currentUrl = url ?: ""; httpsRewriteCount = 0
                                     AppLog.i("只读查询[$title]：加载完成 ${(url ?: "").substringBefore("?")}")
+                                    val host = runCatching { android.net.Uri.parse(url ?: "").host }.getOrNull().orEmpty()
+                                    if (host == JWXT_HOST || host.endsWith(".huel.edu.cn", ignoreCase = true)) {
+                                        val cookie = collectCookies()
+                                        if (cookie.contains("JSESSIONID")) {
+                                            onSession(cookie, view?.settings?.userAgentString.orEmpty())
+                                        }
+                                    }
                                 }
                                 override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
                                     if (request?.isForMainFrame == true) {

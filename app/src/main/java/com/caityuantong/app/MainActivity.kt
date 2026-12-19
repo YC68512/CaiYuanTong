@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.caityuantong.app.data.xuexitong.XuexitongAutoRefresh
 import com.caityuantong.app.reminder.ClassReminderScheduler
 import com.caityuantong.app.ui.CaiYuanApp
 
@@ -28,7 +29,13 @@ class MainActivity : ComponentActivity() {
         consumeIntent(intent)
         // 若用户开启过上课提醒：每次打开 App 刷新一次未来 14 天的提醒（不弹通知、不打扰）
         ClassReminderScheduler.rescheduleIfEnabled(this)
+        XuexitongAutoRefresh.ensureScheduled(this)
         setContent { CaiYuanApp(openLaundryRequest = openLaundryRequest) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        XuexitongAutoRefresh.onAppForeground(this)
     }
 
     override fun onNewIntent(intent: Intent) {
