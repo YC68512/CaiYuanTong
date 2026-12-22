@@ -1,0 +1,4 @@
+{"code":200,"data":{"records":[
+    {"title":"食堂消费","tranamt":"1250","typeFrom":"2","jndatetimeStr":"2026-12-18 12:00:00","turnoverType":"消费"},
+    {"title":"一卡通充值","tranamt":10000,"typeFrom":1,"jndatetimeStr":"2026-12-17 09:30:00","turnoverType":"充值"}
+],"total":"68","pages":"2","current":"1"}}

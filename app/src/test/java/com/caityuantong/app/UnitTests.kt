@@ -50,13 +50,7 @@ class UnitTests {
     }
 
     @Test fun parseRawScheduleFromZhengfangJson() {
-        val json = """
-        {"kbList":[
-          {"kcmc":"高等数学","xqj":"1","zcd":"1-16周","jcs":"1-2节","cdmc":"教科楼201","xm":"张三"},
-          {"kcmc":"大学英语","xqj":"3","zcd":"1-8周,10-16周","jcs":"3-4节","cdmc":"外语楼305","xm":"李四"},
-          {"kcmc":"体育","xqj":"5","zcd":"2-16周双周","jcs":"7-8节","cdmc":"操场","xm":"王五","cxbj":"1"}
-        ]}
-        """.trimIndent()
+        val json = Fixtures.text("jwxt_schedule.json")
         val courses = JwxtClient.parseRawSchedule(json)
         assertEquals(3, courses.size)
         val math = courses.first { it.name == "高等数学" }
@@ -90,7 +84,7 @@ class UnitTests {
 
     // ---------------- 学习通解析（离线样例，不联网） ----------------
     @Test fun xtParseCourses() {
-        val json = """{"channelList":[{"key":"1001","content":{"id":"2002","cpi":"3003","name":"2026级1班","course":{"data":[{"id":"4004","name":"数据结构","teacherfactor":"刘老师"}]}}},{"key":"1002","content":{"id":"2003","name":"2026级2班","course":{"data":[{"id":"4005","name":"数学分析"}]}}}]}"""
+        val json = Fixtures.text("xt_courses.json")
         val cs = com.caityuantong.app.data.xuexitong.XtParser.parseCourses(json)
         assertEquals(2, cs.size)
         assertEquals("4004", cs[0].courseId); assertEquals("2002", cs[0].classId); assertEquals("3003", cs[0].cpi)
@@ -98,8 +92,7 @@ class UnitTests {
     }
 
     @Test fun xtParseHomeworkPage() {
-        val html = """<ul><li><div><a title="第一章作业">x</a></div><p><span>截止时间：</span>2026-12-20 23:59</p><p><span>作业状态：</span><strong> 未交 </strong></p></li>
-        <li><div><a title="第二章作业">y</a></div><p><span>截止时间：</span>2026-12-10 12:00</p><p><span>作业状态：</span><strong>已完成</strong></p></li></ul>"""
+        val html = Fixtures.text("xt_homework.html")
         val items = com.caityuantong.app.data.xuexitong.XtParser.parseHomeworkPage(html, "数据结构")
         assertEquals(2, items.size)
         assertEquals("第一章作业", items[0].title); assertEquals("homework", items[0].kind)
@@ -116,7 +109,7 @@ class UnitTests {
     }
 
     @Test fun xtParseNotices() {
-        val json = """{"notices":[{"title":"关于调课的通知","content":"本周四的课调到周五","createrName":"教务处","completeTime":"2026-12-15 10:00","isread":"0"},{"title":"停课通知","content":"x","createrName":"李老师","completeTime":"2026-12-14 08:00","isread":"1"}]}"""
+        val json = Fixtures.text("xt_notices.json")
         val ns = com.caityuantong.app.data.xuexitong.XtParser.parseNotices(json)
         assertEquals(2, ns.size); assertEquals("关于调课的通知", ns[0].title); assertTrue(!ns[0].isRead); assertTrue(ns[1].isRead)
     }
@@ -635,17 +628,15 @@ class UnitTests {
     }
 
     @Test fun detailedGradeShapeFallsBackToAliasesAndNumericTerm() {
-        val json = """{"items":[{"kcmc":"数据结构","jsxx":"12345/李老师","xf":"3.0","bfzcj":"88","jd":"3.7","kclbmc":"必修","xnm":"2026","xqm":"3","ksxz":"正常考试"}]}"""
-        val g = com.caityuantong.app.data.jwxt.JwxtQueries.parseGrades(json)
-        assertEquals(1, g.size)
+        val g = com.caityuantong.app.data.jwxt.JwxtQueries.parseGrades(Fixtures.text("jwxt_grades_detail.json"))
+        assertEquals(2, g.size)
         assertEquals("李老师", g[0].teacher)
         assertEquals("88", g[0].grade)
         assertEquals("3.7", g[0].gradePoint)
         assertEquals("必修", g[0].courseNature)
         assertEquals("2026-2027学年-第一学期", g[0].termLabel)
         // 明细入口真实结构：xnm=2025、xqm=3，同时 xqmmc 只是 "1"；必须优先用数字换算，不能只显示 "1"
-        val detail = com.caityuantong.app.data.jwxt.JwxtQueries.parseGrades("""{"items":[{"kcmc":"大学英语B(Ⅰ)","xnm":"2025","xqm":"3","xqmmc":"1","xf":"3.0","cj":"73","jd":"2.30"}]}""")
-        assertEquals("2025-2026学年-第一学期", detail[0].termLabel)
+        assertEquals("2025-2026学年-第一学期", g[1].termLabel)
     }
 
     @Test fun xuexitongPendingExcludesFinishedAndExpired() {
@@ -695,8 +686,7 @@ class UnitTests {
     }
 
     @Test fun weatherParsesMultiDayTrendAndPracticalTips() {
-        val json = """{"current":{"temperature_2m":8,"apparent_temperature":5,"relative_humidity_2m":46,"is_day":1,"weather_code":3,"wind_speed_10m":6.2},"daily":{"time":["2026-12-17","2026-12-18","2026-12-19","2026-12-20"],"weather_code":[3,61,71,0],"temperature_2m_max":[9,6,3,1],"temperature_2m_min":[-2,-4,-6,-7],"precipitation_probability_max":[0,20,80,10]}}"""
-        val w = com.caityuantong.app.data.weather.WeatherParser.parse(json)!!
+        val w = com.caityuantong.app.data.weather.WeatherParser.parse(Fixtures.text("weather_daily.json"))!!
         assertEquals(4, w.daily.size)
         assertEquals(61, w.daily[1].code)
         assertEquals(-6.0, w.daily[2].minC!!, 0.001)
@@ -744,7 +734,7 @@ class UnitTests {
 
     @Test fun campusNoticesParseAnnouncementsAndAcademicLectures() {
         val p = com.caityuantong.app.data.notices.CampusNoticeParser
-        val noticeHtml = """<div class="zn_list"><UL><li><a href="../info/1401/10276.htm" target="_blank" title="关于举办 &amp; 论坛的公告">关于举办 &amp; 论坛的公告<span>2026-11-27</span></a></li><li><a href="https://mp.weixin.qq.com/s/abc" target="_blank">摄影师招募<span>2026-12-09</span></a></li></UL></div><div class="pb_sys">x</div>"""
+        val noticeHtml = Fixtures.text("campus_notices_announcements.html")
         val ns = p.parse(noticeHtml, p.URL_ANNOUNCEMENTS, com.caityuantong.app.data.notices.NoticeKind.ANNOUNCEMENT)
         assertEquals(2, ns.size)
         assertEquals("2026-12-09", ns[0].date)
@@ -752,7 +742,7 @@ class UnitTests {
         assertEquals("https://mp.weixin.qq.com/s/abc", ns[0].url)
         assertEquals("关于举办 & 论坛的公告", ns[1].title)
         assertEquals("https://www.huel.edu.cn/info/1401/10276.htm", ns[1].url)
-        val lectureHtml = """<ul class="list_box1"><LI><a href="http://oa.huel.edu.cn/">办公</a></LI></ul><div class="new-list"><ul class="flex"><li data-aos="fade-up"><a class="wl" href="../info/1019/10403.htm" title="学术讲座标题"><div class="newlist-t"><div class="date"><span>16</span>2026-12</div><h3>学术讲座标题</h3></div><p class="l1"><img src=x>汪超</p><p class="l1"><img src=x>12月18日 9:00</p><p class="l1"><img src=x>博文楼723会议室</p></a></li></ul></div>"""
+        val lectureHtml = Fixtures.text("campus_academic_lectures.html")
         val ls = p.parse(lectureHtml, p.URL_ACADEMIC, com.caityuantong.app.data.notices.NoticeKind.ACADEMIC)
         assertEquals(1, ls.size)
         assertEquals("学术讲座标题", ls[0].title)
@@ -888,10 +878,7 @@ class UnitTests {
     }
 
     @Test fun campusCardFullTurnoverPageParsesPaginationAndIncomeExpense() {
-        val body = """{"code":200,"data":{"records":[
-            {"title":"食堂消费","tranamt":"1250","typeFrom":"2","jndatetimeStr":"2026-12-18 12:00:00","turnoverType":"消费"},
-            {"title":"一卡通充值","tranamt":10000,"typeFrom":1,"jndatetimeStr":"2026-12-17 09:30:00","turnoverType":"充值"}
-        ],"total":"68","pages":"2","current":"1"}}"""
+        val body = Fixtures.text("campus_card_turnover.json")
         val page = com.caityuantong.app.data.campuscard.CampusCardParser.parseTurnoverPage(body) ?: error("page not parsed")
         assertEquals(68, page.total)
         assertEquals(2, page.pages)
@@ -907,7 +894,7 @@ class UnitTests {
     }
 
     @Test fun dormElectricityParserReadsAirConditionerBalanceAndRoom() {
-        val body = """{"msg":"success","code":200,"map":{"showData":{"信息":"信息: 当前剩余电量为123.45度"},"data":{"buildingName":"测试苑1号楼","floorName":"1层","roomName":"测试苑1-101空调"}}}"""
+        val body = Fixtures.text("dorm_electricity.json")
         val r = com.caityuantong.app.data.campuscard.CampusCardParser.parseDormElectricity(body, 1700000000000L)
         val info = r.info ?: error("dorm electricity not parsed: ${r.error}")
         assertEquals("测试苑1-101空调", info.roomName)
@@ -1067,5 +1054,58 @@ class UnitTests {
         val noBaseline = synced.copy(officialCourses = emptyList())
         assertTrue(logic.restoreAllOfficial(noBaseline) == noBaseline)
         assertTrue(logic.restoreOfficialCourse(noBaseline, logic.originKey(a)) == noBaseline)
+    }
+
+    @Test fun courseOriginKeyIsStableAcrossWhitespaceAndWeekOrder() {
+        val logic = com.caityuantong.app.data.CourseEditLogic
+        fun c(name: String = "高等数学", teacher: String = "张三", place: String = "教1-101", weeks: List<Int> = listOf(1, 2, 3)) =
+            com.caityuantong.app.data.Course(name, teacher, place, 1, 1, 2, weeks, "第1-3周", "班1")
+        val base = logic.originKey(c())
+        // 周次顺序与重复不影响指纹：教务返回的周次顺序并不稳定，不能让同一门课被当成新课程
+        assertEquals(base, logic.originKey(c(weeks = listOf(3, 1, 2, 1))))
+        // 首尾空白不影响指纹
+        assertEquals(base, logic.originKey(c(name = " 高等数学 ", teacher = "张三 ", place = " 教1-101")))
+        // 任何排课字段变化都会改变指纹，重新同步时不会被误判为同一门课
+        assertTrue(base != logic.originKey(c(place = "教2-202")))
+        assertTrue(base != logic.originKey(c(teacher = "李四")))
+        assertTrue(base != logic.originKey(c(weeks = listOf(1, 2))))
+    }
+
+    @Test fun courseEditValidationBoundaries() {
+        val logic = com.caityuantong.app.data.CourseEditLogic
+        fun c(name: String = "课", teacher: String = "师", place: String = "地", day: Int = 1, start: Int = 1, end: Int = 2, weeks: List<Int> = listOf(1)) =
+            com.caityuantong.app.data.Course(name, teacher, place, day, start, end, weeks, "第1周", "")
+        assertNull(logic.validate(c(name = "名".repeat(80))))
+        assertNotNull(logic.validate(c(name = "名".repeat(81))))
+        assertNull(logic.validate(c(teacher = "师".repeat(80), place = "地".repeat(80))))
+        assertNotNull(logic.validate(c(teacher = "师".repeat(81))))
+        assertNotNull(logic.validate(c(place = "地".repeat(81))))
+        assertNull(logic.validate(c(start = 13, end = 13)))
+        assertNotNull(logic.validate(c(start = 14)))
+        assertNotNull(logic.validate(c(end = 14)))
+        assertNull(logic.validate(c(weeks = listOf(1, 25))))
+        assertNotNull(logic.validate(c(weeks = listOf(26))))
+    }
+
+    @Test fun mergeOnSyncDedupesOfficialRowsAndKeepsEditedWhenOfficialMissing() {
+        val logic = com.caityuantong.app.data.CourseEditLogic
+        fun c(name: String, day: Int = 1) =
+            com.caityuantong.app.data.Course(name, "张老师", "教1-101", day, 1, 2, listOf(1, 2), "第1-2周", "班1")
+        val a = c("高等数学"); val b = c("大学英语", day = 2)
+        val term = com.caityuantong.app.data.TermInfo(2026, 1, "2026-09-07")
+        val base = com.caityuantong.app.data.Timetable(listOf(a.copy(localId = "id-a")), term, "张三", 1L)
+        // 官方同一门课重复返回：只保留一条，并沿用原有 localId
+        val merged = logic.mergeOnSync(listOf(a, a, b), base)
+        assertEquals(2, merged.size)
+        assertEquals("id-a", merged.first { it.name == "高等数学" }.localId)
+        // 教务本次没返回、但用户改过的课：保留本机修改版本，不丢修正
+        val edited = logic.update(base, a.copy(name = "高等数学（改）", localId = "id-a"))
+        val merged2 = logic.mergeOnSync(listOf(b), edited)
+        assertEquals(2, merged2.size)
+        assertTrue(merged2.any { it.name == "高等数学（改）" && it.edited && it.localId == "id-a" })
+        // 没有历史课表时，给每门课补上 localId
+        val fresh = logic.mergeOnSync(listOf(a, b), null)
+        assertEquals(2, fresh.size)
+        assertTrue(fresh.all { it.localId.isNotBlank() })
     }
 }

@@ -71,7 +71,17 @@ Android 配置：`applicationId com.caityuantong.app`，`minSdk 26`，`targetSdk
 
 调试包输出到 `app/build/outputs/apk/debug/app-debug.apk`。也可以直接用 Android Studio 打开仓库根目录，等待 Gradle 同步完成后运行 `app`。
 
-单元测试源码位于 `app/src/test/java/com/caityuantong/app/UnitTests.kt`，覆盖课表周次、成绩计算、调课调整、通知解析、洗衣房相关纯逻辑等 66 项 JVM 测试。
+单元测试源码位于 `app/src/test/java/com/caityuantong/app/UnitTests.kt`，覆盖课表周次、成绩计算、调课调整、通知解析、洗衣房相关纯逻辑等 75 项 JVM 测试。官方返回的解析样本放在 `app/src/test/resources/fixtures/`，改解析器或对方改版时能直接看出差异。
+
+```powershell
+# Windows：一键运行（仓库路径含中文时自动处理 Gradle @argfile 编码问题）
+pwsh tools/test.ps1
+```
+
+```bash
+# macOS / Linux
+./gradlew :app:testDebugUnitTest
+```
 
 正式发布包使用维护者自己的签名密钥。密钥、密码和 `keystore.properties` 不应提交到仓库。
 
