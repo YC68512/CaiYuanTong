@@ -1108,4 +1108,31 @@ class UnitTests {
         assertEquals(2, fresh.size)
         assertTrue(fresh.all { it.localId.isNotBlank() })
     }
+
+    @Test fun campusHttpProfilesKeepAgreedTimeouts() {
+        val h = com.caityuantong.app.core.CampusHttp
+        // 常规校园接口（一卡通 / 洗衣 / 直饮水）
+        assertEquals(10_000, h.standard.connectTimeoutMillis)
+        assertEquals(15_000, h.standard.readTimeoutMillis)
+        assertEquals(22_000, h.standard.callTimeoutMillis)
+        // 校园公告
+        assertEquals(8_000, h.notices.connectTimeoutMillis)
+        assertEquals(8_000, h.notices.readTimeoutMillis)
+        assertEquals(14_000, h.notices.callTimeoutMillis)
+        // 天气：不设整体超时
+        assertEquals(8_000, h.weather.connectTimeoutMillis)
+        assertEquals(8_000, h.weather.readTimeoutMillis)
+        assertEquals(0, h.weather.callTimeoutMillis)
+        // 学习通
+        assertEquals(12_000, h.xuexitong.connectTimeoutMillis)
+        assertEquals(15_000, h.xuexitong.readTimeoutMillis)
+        assertEquals(12_000, h.xuexitong.writeTimeoutMillis)
+        assertTrue(h.xuexitong.followRedirects)
+        // 教务：不允许 HTTPS 被降级重定向到 HTTP
+        assertEquals(15_000, h.jwxt.connectTimeoutMillis)
+        assertEquals(20_000, h.jwxt.readTimeoutMillis)
+        assertEquals(15_000, h.jwxt.writeTimeoutMillis)
+        assertTrue(h.jwxt.followRedirects)
+        assertFalse(h.jwxt.followSslRedirects)
+    }
 }

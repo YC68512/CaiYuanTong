@@ -1,13 +1,12 @@
 package com.caityuantong.app.data.xuexitong
 
 import com.caityuantong.app.core.AppLog
+import com.caityuantong.app.core.CampusHttp
 import okhttp3.FormBody
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 data class XtCourse(
     val courseId: String, val classId: String, val cpi: String,
@@ -234,9 +233,7 @@ class XtCacheStore(ctx: android.content.Context) {
  * 学习通有频率风控（错误码 9010）：所有请求串行、每次之间间隔 [THROTTLE_MS]，并且只拉取少量页面。
  */
 class XuexitongClient(private val cookieHeader: String) {
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).writeTimeout(12, TimeUnit.SECONDS)
-        .followRedirects(true).build()
+    private val client = CampusHttp.xuexitong
 
     private val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 

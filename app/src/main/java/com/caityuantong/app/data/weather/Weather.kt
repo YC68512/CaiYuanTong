@@ -1,12 +1,11 @@
 package com.caityuantong.app.data.weather
 
-import okhttp3.OkHttpClient
+import com.caityuantong.app.core.CampusHttp
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 /** 每日预报（用于未来 3 天趋势）。 */
 data class DailyForecast(
@@ -241,8 +240,7 @@ class WeatherStore(ctx: android.content.Context) {
 
 /** Open-Meteo 免费天气接口（无需 API Key）。固定查郑州市区坐标，不获取手机定位。 */
 class WeatherClient {
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(8, TimeUnit.SECONDS).readTimeout(8, TimeUnit.SECONDS).build()
+    private val client = CampusHttp.weather
 
     fun fetch(): WeatherNow {
         val url = "https://api.open-meteo.com/v1/forecast" +

@@ -1,5 +1,6 @@
 package com.caityuantong.app.data.notices
 
+import com.caityuantong.app.core.CampusHttp
 import java.net.URI
 
 enum class NoticeKind(val label: String) { ANNOUNCEMENT("通知公告"), ACADEMIC("学术信息") }
@@ -139,11 +140,7 @@ object CampusNoticeParser {
 
 /** 只读访问学校官网公开页面，不需要登录、不携带任何账号信息。 */
 class CampusNoticesClient {
-    private val client = okhttp3.OkHttpClient.Builder()
-        .connectTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
-        .readTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
-        .callTimeout(14, java.util.concurrent.TimeUnit.SECONDS)
-        .build()
+    private val client = CampusHttp.notices
 
     fun initialUrl(kind: NoticeKind): String = if (kind == NoticeKind.ANNOUNCEMENT) CampusNoticeParser.URL_ANNOUNCEMENTS else CampusNoticeParser.URL_ACADEMIC
 

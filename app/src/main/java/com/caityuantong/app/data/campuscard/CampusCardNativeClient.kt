@@ -1,10 +1,9 @@
 package com.caityuantong.app.data.campuscard
 
-import okhttp3.OkHttpClient
+import com.caityuantong.app.core.CampusHttp
 import okhttp3.Request
 import org.json.JSONObject
 import java.net.URLEncoder
-import java.util.concurrent.TimeUnit
 
 /**
  * 官方「慧新e校」H5 只读接口的原生访问：使用 Keystore 加密保存的网页登录令牌。
@@ -12,11 +11,7 @@ import java.util.concurrent.TimeUnit
  * frontInfo 中可能含有平台公开配置的其他字段，这里只取 ecardType，其余不保留、不记录。
  */
 class CampusCardNativeClient {
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .callTimeout(22, TimeUnit.SECONDS)
-        .build()
+    private val http = CampusHttp.standard
 
     private data class Raw(val status: Int, val text: String, val error: String = "") {
         fun toJson(): JSONObject = JSONObject().apply {

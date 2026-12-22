@@ -1,6 +1,7 @@
 package com.caityuantong.app.data.jwxt
 
 import com.caityuantong.app.core.AppLog
+import com.caityuantong.app.core.CampusHttp
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -567,10 +568,6 @@ class JwxtClient(
             return null
         }
 
-        fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS).writeTimeout(15, TimeUnit.SECONDS)
-            .followRedirects(true).followSslRedirects(false) // 不允许 HTTPS 被降级重定向到 HTTP（防密码走明文）
-            .build()
+        fun defaultHttpClient(): OkHttpClient = CampusHttp.jwxt
     }
 }

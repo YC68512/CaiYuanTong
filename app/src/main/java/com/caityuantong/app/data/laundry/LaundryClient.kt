@@ -1,14 +1,13 @@
 package com.caityuantong.app.data.laundry
 
 import com.caityuantong.app.core.AppLog
+import com.caityuantong.app.core.CampusHttp
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.concurrent.TimeUnit
 
 private class LaundryApiException(val userMessage: String, val authExpired: Boolean = false, val fallbackable: Boolean = false) : Exception(userMessage)
 
@@ -21,11 +20,7 @@ private class LaundryApiException(val userMessage: String, val authExpired: Bool
  * 疑问或失败时绝不自动重试建单；不打印 token、手机号、支付参数、订单号或客户端签名常量。
  */
 class LaundryClient {
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .callTimeout(22, TimeUnit.SECONDS)
-        .build()
+    private val http = CampusHttp.standard
 
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
 

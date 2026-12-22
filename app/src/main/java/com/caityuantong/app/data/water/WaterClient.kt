@@ -2,14 +2,13 @@ package com.caityuantong.app.data.water
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import com.caityuantong.app.core.CampusHttp
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
-import java.util.concurrent.TimeUnit
 
 private class WaterApiException(val userMessage: String, val authExpired: Boolean = false) : Exception(userMessage)
 
@@ -19,11 +18,7 @@ private class WaterApiException(val userMessage: String, val authExpired: Boolea
  * 不包含：积分/任务/签到/兑换、接水启停、充值下单/支付宝支付等任何写操作。
  */
 class WaterClient {
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .callTimeout(22, TimeUnit.SECONDS)
-        .build()
+    private val http = CampusHttp.standard
 
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
