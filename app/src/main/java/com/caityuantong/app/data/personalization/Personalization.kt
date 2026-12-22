@@ -1,7 +1,5 @@
 package com.caityuantong.app.data.personalization
 
-import android.content.Context
-import org.json.JSONObject
 import java.util.Calendar
 
 /** 显示模式。 */
@@ -114,71 +112,5 @@ object Personalizer {
             in 18..22 -> "晚上好，$name 今天辛苦了"
             else -> "夜深了，$name 早点休息"
         }
-    }
-}
-
-private inline fun <reified T : Enum<T>> parseEnum(raw: String?, default: T): T =
-    runCatching { enumValueOf<T>(raw ?: default.name) }.getOrDefault(default)
-
-/** 个性化设置的本地仓库（SharedPreferences，应用私有）。 */
-class PersonalizationStore(ctx: Context) {
-    private val sp = ctx.applicationContext.getSharedPreferences("cy_personalization_v1", Context.MODE_PRIVATE)
-
-    fun load(): PersonalizationSettings {
-        return PersonalizationSettings(
-            themeMode = parseEnum(sp.getString("themeMode", null), ThemeMode.SYSTEM),
-            palette = parseEnum(sp.getString("palette", null), AppPalette.BLUE),
-            timetableStyle = parseEnum(sp.getString("timetableStyle", null), TimetableStyle.COLORFUL),
-            timetableDensity = parseEnum(sp.getString("timetableDensity", null), TimetableDensity.STANDARD),
-            showRoomOnBlock = sp.getBoolean("showRoomOnBlock", true),
-            showTeacherOnBlock = sp.getBoolean("showTeacherOnBlock", true),
-            nickname = sp.getString("nickname", "").orEmpty(),
-            avatar = sp.getString("avatar", "").orEmpty(),
-            greetingStyle = parseEnum(sp.getString("greetingStyle", null), GreetingStyle.TIME),
-            reduceMotion = sp.getBoolean("reduceMotion", false),
-            fontSize = parseEnum(sp.getString("fontSize", null), FontSizeLevel.STANDARD),
-            courseColorOverrides = parseCourseColors(sp.getString("courseColorOverrides", "{}")),
-            customHue = sp.getInt("customHue", 215),
-            backdrop = parseEnum(sp.getString("backdrop", null), BackdropStyle.DEFAULT),
-            courseBlockShape = parseEnum(sp.getString("courseBlockShape", null), CourseBlockShape.STANDARD),
-            courseBlockBorder = parseEnum(sp.getString("courseBlockBorder", null), CourseBlockBorder.NONE),
-            appIcon = parseEnum(sp.getString("appIcon", null), AppIconStyle.DEFAULT),
-            splashStyle = parseEnum(sp.getString("splashStyle", null), SplashStyle.NONE),
-            showStudentId = sp.getBoolean("showStudentId", false),
-        ).sanitized()
-    }
-
-    private fun parseCourseColors(raw: String?): Map<String, Int> {
-        if (raw.isNullOrBlank()) return emptyMap()
-        return try {
-            val o = JSONObject(raw)
-            val out = LinkedHashMap<String, Int>()
-            val keys = o.keys()
-            while (keys.hasNext()) {
-                val k = keys.next()
-                val v = o.optInt(k, -1)
-                if (k.isNotBlank() && v in 0 until PersonalizationSettings.COLOR_SLOTS) out[k] = v
-            }
-            out
-        } catch (_: Exception) { emptyMap() }
-    }
-
-    fun save(s: PersonalizationSettings) {
-        sp.edit()
-            .putString("themeMode", s.themeMode.name).putString("palette", s.palette.name)
-            .putString("timetableStyle", s.timetableStyle.name).putString("timetableDensity", s.timetableDensity.name)
-            .putBoolean("showRoomOnBlock", s.showRoomOnBlock).putBoolean("showTeacherOnBlock", s.showTeacherOnBlock)
-            .putString("nickname", s.nickname).putString("avatar", s.avatar)
-            .putString("greetingStyle", s.greetingStyle.name).putBoolean("reduceMotion", s.reduceMotion)
-            .putString("fontSize", s.fontSize.name)
-            .putString("courseColorOverrides", JSONObject().apply { for ((k, v) in s.courseColorOverrides) put(k, v) }.toString())
-            .putInt("customHue", s.customHue)
-            .putString("backdrop", s.backdrop.name)
-            .putString("courseBlockShape", s.courseBlockShape.name)
-            .putString("courseBlockBorder", s.courseBlockBorder.name)
-            .putString("appIcon", s.appIcon.name)
-            .putString("splashStyle", s.splashStyle.name)
-            .putBoolean("showStudentId", s.showStudentId)
-            .apply()
     }
 }

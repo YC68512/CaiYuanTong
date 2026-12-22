@@ -1135,4 +1135,73 @@ class UnitTests {
         assertTrue(h.jwxt.followRedirects)
         assertFalse(h.jwxt.followSslRedirects)
     }
+
+    @Test fun personalizationSettingsRoundTripThroughCodec() {
+        val full = com.caityuantong.app.data.personalization.PersonalizationSettings(
+            themeMode = com.caityuantong.app.data.personalization.ThemeMode.DARK,
+            palette = com.caityuantong.app.data.personalization.AppPalette.TEAL,
+            timetableStyle = com.caityuantong.app.data.personalization.TimetableStyle.PASTEL,
+            timetableDensity = com.caityuantong.app.data.personalization.TimetableDensity.COMPACT,
+            showRoomOnBlock = false,
+            showTeacherOnBlock = false,
+            nickname = "小财",
+            avatar = "🐱",
+            greetingStyle = com.caityuantong.app.data.personalization.GreetingStyle.ENCOURAGING,
+            reduceMotion = true,
+            fontSize = com.caityuantong.app.data.personalization.FontSizeLevel.LARGE,
+            courseColorOverrides = mapOf("高等数学" to 3, "大学英语" to 7),
+            customHue = 120,
+            backdrop = com.caityuantong.app.data.personalization.BackdropStyle.MIST,
+            courseBlockShape = com.caityuantong.app.data.personalization.CourseBlockShape.ROUNDED,
+            courseBlockBorder = com.caityuantong.app.data.personalization.CourseBlockBorder.STRONG,
+            appIcon = com.caityuantong.app.data.personalization.AppIconStyle.TEAL,
+            splashStyle = com.caityuantong.app.data.personalization.SplashStyle.BRAND,
+            showStudentId = true,
+        )
+        val strings = HashMap<String, String>()
+        val bools = HashMap<String, Boolean>()
+        val ints = HashMap<String, Int>()
+        val codec = com.caityuantong.app.data.personalization.SettingsCodec
+        codec.save(
+            full,
+            com.caityuantong.app.data.personalization.SettingsWriter(
+                string = { k, v -> strings[k] = v },
+                boolean = { k, v -> bools[k] = v },
+                int = { k, v -> ints[k] = v },
+            ),
+        )
+        val loaded = codec.load(
+            com.caityuantong.app.data.personalization.SettingsReader(
+                string = { k -> strings[k] },
+                boolean = { k, d -> bools[k] ?: d },
+                int = { k, d -> ints[k] ?: d },
+            ),
+        )
+        // 每一项设置都必须能「存进去再读回来」：以后加字段忘了进 FIELDS，这条测试会失败
+        assertEquals(full, loaded)
+    }
+
+    @Test fun personalizationStoreFallsBackOnUnknownOrCorruptValues() {
+        val strings = hashMapOf(
+            "themeMode" to "NOT_A_MODE",
+            "palette" to "???",
+            "fontSize" to "HUGE",
+            "courseColorOverrides" to "{broken",
+            "nickname" to "   ",
+        )
+        val ints = hashMapOf("customHue" to 999)
+        val loaded = com.caityuantong.app.data.personalization.SettingsCodec.load(
+            com.caityuantong.app.data.personalization.SettingsReader(
+                string = { k -> strings[k] },
+                boolean = { _, d -> d },
+                int = { k, d -> ints[k] ?: d },
+            ),
+        )
+        assertEquals(com.caityuantong.app.data.personalization.ThemeMode.SYSTEM, loaded.themeMode)
+        assertEquals(com.caityuantong.app.data.personalization.AppPalette.BLUE, loaded.palette)
+        assertEquals(com.caityuantong.app.data.personalization.FontSizeLevel.STANDARD, loaded.fontSize)
+        assertTrue(loaded.courseColorOverrides.isEmpty())
+        assertEquals("", loaded.nickname)
+        assertEquals(359, loaded.customHue)
+    }
 }
