@@ -31,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,22 +58,17 @@ fun LifeScreen(
     cardVm: CampusCardViewModel = viewModel(),
     waterVm: WaterViewModel = viewModel(),
     laundryVm: LaundryViewModel = viewModel(),
-    /** 通知点击传票：每次递增时滚动到洗衣房区域。 */
-    openLaundryRequest: Int = 0,
+    /** 外部跳转意图（通知点击直达洗衣房）；页面消费后调用 [onDeepLinkHandled] 清空。 */
+    deepLink: DeepLink? = null,
+    onDeepLinkHandled: () -> Unit = {},
 ) {
     val wUi by weatherVm.ui.collectAsStateWithLifecycle()
     val eUi by expressVm.ui.collectAsStateWithLifecycle()
     val cUi by cardVm.ui.collectAsStateWithLifecycle()
     val waterUi by waterVm.ui.collectAsStateWithLifecycle()
     val laundryUi by laundryVm.ui.collectAsStateWithLifecycle()
-    var showEncyclopedia by rememberSaveable { mutableStateOf(false) }
-    var showCampusMap by rememberSaveable { mutableStateOf(false) }
-    var showOfficeEntries by rememberSaveable { mutableStateOf(false) }
-    var showPayCode by rememberSaveable { mutableStateOf(false) }
-    var showCardHistory by rememberSaveable { mutableStateOf(false) }
-    var showLaundryScan by rememberSaveable { mutableStateOf(false) }
-    var showExpress by rememberSaveable { mutableStateOf(false) }
-    var showElectricityWeb by rememberSaveable { mutableStateOf(false) }
+    // 当前二级页；null = 显示生活页主列表
+    var page by rememberPageState<LifePage>()
     // 滚动位置提升到这里：从百科/地图/办事入口返回时仍停留在生活页底部，不用重新往下滑
     val lifeScroll = rememberScrollState()
     // 通知点击直达洗衣房：记录洗衣房在滚动内容中的偏移，必要时等布局完成后滚动过去。
@@ -87,48 +81,52 @@ fun LifeScreen(
             scope.launch { lifeScroll.animateScrollTo(laundryTopPx.toInt()) }
         }
     }
-    LaunchedEffect(openLaundryRequest) {
-        if (openLaundryRequest > 0) {
+    LaunchedEffect(deepLink) {
+        if (deepLink == DeepLink.LAUNDRY) {
             pendingLaundryScroll = true
             scrollToLaundryIfReady()
+            onDeepLinkHandled()
         }
     }
-    if (showPayCode) {
-        CampusCardPayScreen(cardVm, onBack = { showPayCode = false; cardVm.refresh() })
-        return
-    }
-    if (showLaundryScan) {
-        LaundryScanScreen(laundryVm, laundryUi, onBack = {
-            laundryVm.closeScanScreen()
-            showLaundryScan = false
-            // 取消/返回后立即刷新一次，待支付与进行中卡片马上反映官方最新状态
-            laundryVm.refresh()
-        })
-        return
-    }
-    if (showElectricityWeb) {
-        CampusElectricityWebScreen(cardVm, onBack = { showElectricityWeb = false; cardVm.refreshElectricity() })
-        return
-    }
-    if (showExpress) {
-        ExpressCenterScreen(expressVm, eUi, onBack = { showExpress = false; expressVm.refresh() })
-        return
-    }
-    if (showCardHistory) {
-        CampusCardHistoryScreen(cardVm, cUi, onBack = { showCardHistory = false })
-        return
-    }
-    if (showOfficeEntries) {
-        OfficeEntriesScreen(onBack = { showOfficeEntries = false })
-        return
-    }
-    if (showEncyclopedia) {
-        EncyclopediaScreen(onBack = { showEncyclopedia = false })
-        return
-    }
-    if (showCampusMap) {
-        CampusMapScreen(onBack = { showCampusMap = false })
-        return
+    when (page) {
+        LifePage.PAY_CODE -> {
+            CampusCardPayScreen(cardVm, onBack = { page = null; cardVm.refresh() })
+            return
+        }
+        LifePage.LAUNDRY_SCAN -> {
+            LaundryScanScreen(laundryVm, laundryUi, onBack = {
+                laundryVm.closeScanScreen()
+                page = null
+                // 取消/返回后立即刷新一次，待支付与进行中卡片马上反映官方最新状态
+                laundryVm.refresh()
+            })
+            return
+        }
+        LifePage.ELECTRICITY_WEB -> {
+            CampusElectricityWebScreen(cardVm, onBack = { page = null; cardVm.refreshElectricity() })
+            return
+        }
+        LifePage.EXPRESS -> {
+            ExpressCenterScreen(expressVm, eUi, onBack = { page = null; expressVm.refresh() })
+            return
+        }
+        LifePage.CARD_HISTORY -> {
+            CampusCardHistoryScreen(cardVm, cUi, onBack = { page = null })
+            return
+        }
+        LifePage.OFFICE_ENTRIES -> {
+            OfficeEntriesScreen(onBack = { page = null })
+            return
+        }
+        LifePage.ENCYCLOPEDIA -> {
+            EncyclopediaScreen(onBack = { page = null })
+            return
+        }
+        LifePage.CAMPUS_MAP -> {
+            CampusMapScreen(onBack = { page = null })
+            return
+        }
+        null -> Unit
     }
     if (cUi.showWeb) {
         CampusCardWebScreen(cardVm, cUi)
@@ -144,16 +142,21 @@ fun LifeScreen(
             laundryTopPx = coords.positionInParent().y
             scrollToLaundryIfReady()
         }) {
-            LaundryPanel(laundryVm, laundryUi, onOpenScan = { showLaundryScan = true })
+            LaundryPanel(laundryVm, laundryUi, onOpenScan = { page = LifePage.LAUNDRY_SCAN })
         }
-        ExpressPanel(eUi, onOpen = { showExpress = true })
-        CampusCardPanel(cardVm, cUi, onOpenPay = { showPayCode = true }, onOpenHistory = { showCardHistory = true }, onOpenElectricitySettings = { showElectricityWeb = true })
+        ExpressPanel(eUi, onOpen = { page = LifePage.EXPRESS })
+        CampusCardPanel(
+            cardVm, cUi,
+            onOpenPay = { page = LifePage.PAY_CODE },
+            onOpenHistory = { page = LifePage.CARD_HISTORY },
+            onOpenElectricitySettings = { page = LifePage.ELECTRICITY_WEB },
+        )
         WaterPanel(waterVm, waterUi)
         // 低频工具收成宫格，不再和实时状态卡混排
         ToolGrid(
-            onOffice = { showOfficeEntries = true },
-            onWiki = { showEncyclopedia = true },
-            onMap = { showCampusMap = true },
+            onOffice = { page = LifePage.OFFICE_ENTRIES },
+            onWiki = { page = LifePage.ENCYCLOPEDIA },
+            onMap = { page = LifePage.CAMPUS_MAP },
         )
         Spacer(Modifier.height(Space.xxl))
         BottomBarSpacer()

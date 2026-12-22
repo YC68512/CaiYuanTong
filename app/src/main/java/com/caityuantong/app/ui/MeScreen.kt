@@ -367,7 +367,7 @@ fun MeScreen(
     var avatarVersion by remember { mutableStateOf(0) }
     var cropSource by remember { mutableStateOf<Bitmap?>(null) }
     // 「数据与诊断」二级页：诊断日志、账号与凭据、隐私说明都收进去
-    var showDiagnostics by remember { mutableStateOf(false) }
+    var page by rememberPageState<MePage>()
 
     val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
@@ -509,13 +509,13 @@ fun MeScreen(
         SectionCard { ActionRow("个性化", "去设置", onOpenPersonalization) }
 
         // 低频运维（隐私说明 / 诊断日志 / 账号与凭据）收进二级页，主列表保持清爽
-        SectionCard { ActionRow("数据与诊断", "隐私 · 日志 · 凭据") { showDiagnostics = true } }
+        SectionCard { ActionRow("数据与诊断", "隐私 · 日志 · 凭据") { page = MePage.DIAGNOSTICS } }
 
         SectionCard { ActionRow("关于财院通", "v${BuildConfig.VERSION_NAME}", onOpenAbout) }
         Spacer(Modifier.height(12.dp))
         BottomBarSpacer()
     }
-    if (showDiagnostics) {
+    if (page == MePage.DIAGNOSTICS) {
         DataDiagnosticsPage(
             studentId = studentId, showAccount = showAccount,
             onToggleAccount = { onUpdatePersonal { it.copy(showStudentId = !showAccount) } },
@@ -529,7 +529,7 @@ fun MeScreen(
             onOpenPrivacy = { showPrivacy = true },
             onClear = { pendingClear = it },
             actionMessage = actionMessage,
-            onBack = { showDiagnostics = false },
+            onBack = { page = null },
         )
     }
     }

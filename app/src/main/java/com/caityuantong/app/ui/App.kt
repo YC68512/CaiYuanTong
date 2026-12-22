@@ -64,8 +64,7 @@ fun CaiYuanApp(openLaundryRequest: Int = 0) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    var showPersonalization by rememberSaveable { mutableStateOf(false) }
-    var showAbout by rememberSaveable { mutableStateOf(false) }
+    var appPage by rememberPageState<AppPage>()
     // 冷启动时按设置显示约 1 秒启动页；进程存活期间切回 App 不会重复显示
     var showSplash by remember { mutableStateOf(personal.splashStyle != SplashStyle.NONE) }
     LaunchedEffect(showSplash) {
@@ -79,6 +78,7 @@ fun CaiYuanApp(openLaundryRequest: Int = 0) {
         val weatherVm: WeatherViewModel = viewModel()
         val expressVm: ExpressViewModel = viewModel()
         var tab by rememberSaveable { mutableStateOf("course") }
+        var pendingDeepLink by remember { mutableStateOf<DeepLink?>(null) }
         val snackbar = remember { SnackbarHostState() }
         val ttUi by ttVm.ui.collectAsStateWithLifecycle()
 
@@ -88,14 +88,14 @@ fun CaiYuanApp(openLaundryRequest: Int = 0) {
         }
 
         // 关于财院通是独立详情页，从「我的 → 关于财院通」点击进入
-        if (showAbout) {
-            AboutScreen(appIcon = personal.appIcon, onBack = { showAbout = false })
+        if (appPage == AppPage.ABOUT) {
+            AboutScreen(appIcon = personal.appIcon, onBack = { appPage = null })
             return@CaiYuanTheme
         }
 
         // 个性化设置是独立全屏页（不套底部导航），改动立即生效
-        if (showPersonalization) {
-            PersonalizationScreen(settings = personal, onUpdate = { transform -> personalVm.update(transform) }, onBack = { showPersonalization = false })
+        if (appPage == AppPage.PERSONALIZATION) {
+            PersonalizationScreen(settings = personal, onUpdate = { transform -> personalVm.update(transform) }, onBack = { appPage = null })
             return@CaiYuanTheme
         }
 
@@ -108,9 +108,12 @@ fun CaiYuanApp(openLaundryRequest: Int = 0) {
         LaunchedEffect(ttUi.infoMessage) {
             ttUi.infoMessage?.let { snackbar.showSnackbar(it); ttVm.consumeInfo() }
         }
-        // 洗衣通知点击：切到生活页（生活页会把视图滚动到洗衣房区域）
+        // 洗衣通知点击：记为跳转意图并切到生活页，由生活页滚动到洗衣房后清空
         LaunchedEffect(openLaundryRequest) {
-            if (openLaundryRequest > 0) tab = "life"
+            if (openLaundryRequest > 0) {
+                pendingDeepLink = DeepLink.LAUNDRY
+                tab = "life"
+            }
         }
         val studyUi by studyVm.ui.collectAsStateWithLifecycle()
         LaunchedEffect(studyUi.info) {
@@ -151,12 +154,16 @@ fun CaiYuanApp(openLaundryRequest: Int = 0) {
                                 when (tab) {
                                     "course" -> CourseScreen(ttVm, ttUi, personal, onPersonalUpdate = { transform -> personalVm.update(transform) })
                                     "study" -> StudyScreen(vm = studyVm, xtVm = xtVm, ttVm = ttVm)
-                                    "life" -> LifeScreen(weatherVm, expressVm, openLaundryRequest = openLaundryRequest)
+                                    "life" -> LifeScreen(
+                                        weatherVm, expressVm,
+                                        deepLink = pendingDeepLink,
+                                        onDeepLinkHandled = { pendingDeepLink = null },
+                                    )
                                     else -> MeScreen(
                                         ttVm, ttUi, personal = personal,
                                         onUpdatePersonal = { transform -> personalVm.update(transform) },
-                                        onOpenPersonalization = { showPersonalization = true },
-                                        onOpenAbout = { showAbout = true },
+                                        onOpenPersonalization = { appPage = AppPage.PERSONALIZATION },
+                                        onOpenAbout = { appPage = AppPage.ABOUT },
                                     )
                                 }
                             }

@@ -33,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,10 +72,11 @@ fun StudyScreen(
     val ui by vm.ui.collectAsStateWithLifecycle()
     val xtUi by xtVm.ui.collectAsStateWithLifecycle()
     val ttUi by ttVm.ui.collectAsStateWithLifecycle()
-    var showNotices by rememberSaveable { mutableStateOf(false) }
+    // 当前二级页；null = 显示学习页主列表
+    var page by rememberPageState<StudyPage>()
     LaunchedEffect(Unit) { noticesVm.ensureLoaded() }
-    if (showNotices) {
-        CampusNoticesScreen(noticesVm, onBack = { showNotices = false })
+    if (page == StudyPage.NOTICES) {
+        CampusNoticesScreen(noticesVm, onBack = { page = null })
         return
     }
     val scrollState = rememberScrollState()
@@ -110,7 +110,7 @@ fun StudyScreen(
     Column(Modifier.fillMaxWidth().verticalScroll(scrollState)) {
         Header(title = "学习")
         // 校园公告放最上面：不用穿过整列学习通待办才能看到学校通知
-        CampusNoticesEntryCard(noticesVm, onOpen = { showNotices = true })
+        CampusNoticesEntryCard(noticesVm, onOpen = { page = StudyPage.NOTICES })
         // 学习通聚合：打开学习页就能看到待交作业/考试/通知
         XuexitongPanel(vm, xtVm, xtUi, onNoticeAdjust = { n ->
             if (ttCourses.isEmpty()) {
