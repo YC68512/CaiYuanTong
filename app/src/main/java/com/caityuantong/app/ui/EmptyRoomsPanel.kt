@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.caityuantong.app.data.jwxt.RoomItem
 import com.caityuantong.app.data.jwxt.RoomQuery
+import com.caityuantong.app.ui.theme.Shapes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,7 +77,7 @@ fun EmptyRoomsPanel(vm: StudyViewModel, ui: StudyUi) {
             for (d in 1..7) {
                 val selected = q.day == d
                 Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                    Modifier.weight(1f).clip(Shapes.badge)
                         .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                         .clickable { vm.updateRoomQuery(q.copy(day = d)) }
                         .padding(vertical = 6.dp),

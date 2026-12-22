@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
@@ -150,7 +149,7 @@ private fun ReminderSettingsCard(ctx: Context) {
                 for (m in listOf(5, 10, 15, 30)) {
                     val selected = lead == m
                     Box(
-                        Modifier.clip(RoundedCornerShape(50))
+                        Modifier.clip(Shapes.pill)
                             .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                             .clickable {
                                 lead = m; ReminderPrefs.setLeadMinutes(ctx, m)
@@ -231,7 +230,7 @@ private fun IdentityAvatar(personal: PersonalizationSettings, version: Int = 0) 
 @Composable
 private fun ActionRow(title: String, action: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 6.dp),
+        Modifier.fillMaxWidth().clip(Shapes.tile).clickable(onClick = onClick).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -244,7 +243,7 @@ private fun ActionRow(title: String, action: String, onClick: () -> Unit) {
 @Composable
 private fun DangerListRow(title: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 12.dp),
+        Modifier.fillMaxWidth().clip(Shapes.tile).clickable(onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
@@ -255,7 +254,7 @@ private fun DangerListRow(title: String, onClick: () -> Unit) {
 @Composable
 private fun ProfileChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.clip(RoundedCornerShape(50))
+        Modifier.clip(Shapes.pill)
             .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
@@ -416,7 +415,7 @@ fun MeScreen(
                     val synced = ui.timetable != null
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Row(
-                            Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable {
+                            Modifier.weight(1f).clip(Shapes.badge).clickable {
                                 nameDraft = personal.nickname
                                 showNameDialog = true
                             }.padding(vertical = 1.dp),
@@ -471,7 +470,7 @@ fun MeScreen(
             Spacer(Modifier.height(10.dp))
             Surface(
                 onClick = { showDatePicker = true },
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.button,
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 modifier = Modifier.fillMaxWidth(),
@@ -606,12 +605,12 @@ fun MeScreen(
                             for (emoji in chunk) {
                                 val selected = personal.avatar == emoji
                                 Box(
-                                    Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(12.dp))
+                                    Modifier.weight(1f).height(42.dp).clip(Shapes.field)
                                         .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
                                         .border(
                                             width = if (selected) 2.dp else 1.dp,
                                             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = Shapes.field,
                                         )
                                         .clickable {
                                             runCatching { customAvatarFile(ctx).delete() }

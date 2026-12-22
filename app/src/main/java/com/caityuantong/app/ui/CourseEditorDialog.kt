@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -87,7 +86,7 @@ fun CourseEditorDialog(
                     for (d in 1..7) {
                         val selected = day == d
                         Surface(
-                            onClick = { day = d; error = null }, shape = RoundedCornerShape(50),
+                            onClick = { day = d; error = null }, shape = Shapes.pill,
                             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         ) {
                             Text(

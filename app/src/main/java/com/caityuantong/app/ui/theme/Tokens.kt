@@ -62,13 +62,19 @@ object Shapes {
     /** 胶囊：百分比圆角，随高度自适应。 */
     val pill: Shape = RoundedCornerShape(50)
 
+    /** 对话框面板圆角。 */
+    val dialog: Shape = RoundedCornerShape(24.dp)
+
     /** 卡片大圆角。 */
     val card: Shape = RoundedCornerShape(20.dp)
+
+    /** 大块容器（卡片里的大块、图标底、快递/洗衣信息块）。 */
+    val panel: Shape = RoundedCornerShape(16.dp)
 
     /** 主/次按钮圆角。 */
     val button: Shape = RoundedCornerShape(14.dp)
 
-    /** 输入框、提示条（内嵌控件）圆角。 */
+    /** 输入框、提示条、列表行（内嵌控件）圆角。 */
     val field: Shape = RoundedCornerShape(12.dp)
 
     /** 宫格/列表行圆角。 */
@@ -76,6 +82,29 @@ object Shapes {
 
     /** 小徽标圆角。 */
     val badge: Shape = RoundedCornerShape(8.dp)
+}
+
+/**
+ * 悬浮胶囊底栏的几何尺寸。
+ *
+ * 底栏本身与四页底部留白（[Bar.height] + [Bar.bottomGap] + 导航条 + [Bar.breathe]）共用同一组值，
+ * 改底栏高度时两处会一起变，不会出现留白算错、最后一张卡片被挡住的情况。
+ */
+object Bar {
+    /** 底栏左右各留的边距。 */
+    val sideInset = 16.dp
+
+    /** 胶囊高度。 */
+    val height = 58.dp
+
+    /** 离系统导航栏的间距。 */
+    val bottomGap = 12.dp
+
+    /** 内容滚到底时，最后一张卡片与底栏之间的呼吸。 */
+    val breathe = 8.dp
+
+    /** 背景模糊半径（仅 Android 12+ 生效）。 */
+    val blurRadius = 18.dp
 }
 
 /** 阴影层级：以「能看出层级、又不抢镜」为准，P1 起统一压低。 */

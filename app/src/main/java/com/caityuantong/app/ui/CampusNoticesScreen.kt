@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
@@ -61,6 +60,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.caityuantong.app.data.notices.CampusNotice
 import com.caityuantong.app.data.notices.NoticeKind
+import com.caityuantong.app.ui.theme.Shapes
 import java.net.URI
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -138,7 +138,7 @@ fun CampusNoticesScreen(vm: CampusNoticesViewModel, onBack: () -> Unit) {
                     val count = if (kind == NoticeKind.ANNOUNCEMENT) ui.announcements.size else ui.academic.size
                     Surface(
                         onClick = { tab = kind; showFavorites = false },
-                        shape = RoundedCornerShape(50),
+                        shape = Shapes.pill,
                         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                     ) {
                         Text(
@@ -152,7 +152,7 @@ fun CampusNoticesScreen(vm: CampusNoticesViewModel, onBack: () -> Unit) {
                 val favSelected = showFavorites
                 Surface(
                     onClick = { showFavorites = true },
-                    shape = RoundedCornerShape(50),
+                    shape = Shapes.pill,
                     color = if (favSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                 ) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -173,7 +173,7 @@ fun CampusNoticesScreen(vm: CampusNoticesViewModel, onBack: () -> Unit) {
                 trailingIcon = if (query.isNotEmpty()) {
                     { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, contentDescription = "清除搜索", modifier = Modifier.size(18.dp)) } }
                 } else null,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.field,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp),
             )
             ui.error?.let {
@@ -209,7 +209,7 @@ fun CampusNoticesScreen(vm: CampusNoticesViewModel, onBack: () -> Unit) {
                         SectionCard {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Row(
-                                    Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { opened = notice }.padding(vertical = 4.dp),
+                                    Modifier.weight(1f).clip(Shapes.tile).clickable { opened = notice }.padding(vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.weight(1f)) {
@@ -238,7 +238,7 @@ fun CampusNoticesScreen(vm: CampusNoticesViewModel, onBack: () -> Unit) {
                     if (hasMore) {
                         item(key = "load-more-${tab.name}") {
                             Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                                OutlinedButton(onClick = { vm.loadMore(tab) }, enabled = !loadingMore && ui.loadingMoreKind == null, shape = RoundedCornerShape(12.dp)) {
+                                OutlinedButton(onClick = { vm.loadMore(tab) }, enabled = !loadingMore && ui.loadingMoreKind == null, shape = Shapes.field) {
                                     if (loadingMore) {
                                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                         Spacer(Modifier.width(6.dp))

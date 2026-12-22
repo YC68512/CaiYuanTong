@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -146,7 +145,7 @@ private fun ExpressSectionTabs(selected: ExpressSection, onSelect: (ExpressSecti
         ExpressSection.values().forEach { item ->
             val active = item == selected
             Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                Modifier.weight(1f).clip(Shapes.field)
                     .background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
                     .clickable { onSelect(item) }
                     .padding(vertical = 9.dp),
@@ -169,7 +168,7 @@ private fun NotificationAccessCard(listenerEnabled: Boolean) {
     val ctx = LocalContext.current
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.button,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp),
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -273,7 +272,7 @@ private fun ArchivedSection(vm: ExpressViewModel, ui: ExpressUi) {
 @Composable
 private fun PendingCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(16.dp))
+        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(Shapes.panel)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
@@ -329,7 +328,7 @@ private fun PendingCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
 @Composable
 private fun TransitCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(16.dp))
+        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(Shapes.panel)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
@@ -383,7 +382,7 @@ private fun TransitCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
 private fun ArchivedCard(p: ExpressParcel, vm: ExpressViewModel, ctx: Context) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(16.dp))
+        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(Shapes.panel)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f))
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
@@ -441,7 +440,7 @@ private fun IdentityCard(ctx: Context, entry: OfficialIdentity) {
     val installed = isAppInstalled(ctx, entry.packageName)
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-        shape = RoundedCornerShape(16.dp),
+        shape = Shapes.panel,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
         modifier = Modifier.fillMaxWidth(),
     ) {

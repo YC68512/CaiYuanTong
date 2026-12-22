@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -49,6 +48,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.caityuantong.app.core.AppLog
 import com.caityuantong.app.data.TermPrefs
+import com.caityuantong.app.ui.theme.Shapes
 
 private const val JWXT_LOGIN_URL = "https://xk.huel.edu.cn/jwglxt/xtgl/login_slogin.html"
 private const val JWXT_HOST = "xk.huel.edu.cn"
@@ -366,7 +366,7 @@ fun WebLoginScreen(vm: TimetableViewModel, onExit: () -> Unit) {
             Button(
                 onClick = { onReadTimetableClick() },
                 enabled = !ui.syncing && !probing,
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.button,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(),
             ) {
@@ -390,7 +390,7 @@ fun WebLoginScreen(vm: TimetableViewModel, onExit: () -> Unit) {
 @Composable
 private fun TermChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.clip(RoundedCornerShape(50))
+        Modifier.clip(Shapes.pill)
             .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
             .clickable { onClick() }
             .padding(horizontal = 8.dp, vertical = 4.dp),

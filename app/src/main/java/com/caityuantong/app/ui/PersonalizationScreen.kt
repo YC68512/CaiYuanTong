@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -66,6 +65,7 @@ import com.caityuantong.app.data.personalization.TimetableDensity
 import com.caityuantong.app.data.personalization.TimetableStyle
 import com.caityuantong.app.ui.theme.AppBackdrop
 import com.caityuantong.app.ui.theme.LauncherIconManager
+import com.caityuantong.app.ui.theme.Shapes
 import com.caityuantong.app.ui.theme.palettePreviewColor
 import kotlin.math.roundToInt
 
@@ -184,7 +184,7 @@ fun PersonalizationScreen(
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SEASON_PACKS.forEach { pack ->
                         Column(
-                            Modifier.width(142.dp).clip(RoundedCornerShape(14.dp))
+                            Modifier.width(142.dp).clip(Shapes.button)
                                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
                                 .clickable { onUpdate(pack.transform) }
                                 .padding(horizontal = 10.dp, vertical = 9.dp),
@@ -253,7 +253,7 @@ fun PersonalizationScreen(
                         onUpdate { it.copy(nickname = v) }
                     },
                     label = { Text("昵称（最多 12 个字，留空 = 财院人）", fontSize = 12.sp) },
-                    singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth(),
+                    singleLine = true, shape = Shapes.field, modifier = Modifier.fillMaxWidth(),
                     textStyle = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(10.dp))
@@ -289,7 +289,7 @@ fun PersonalizationScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Box(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    Modifier.fillMaxWidth().clip(Shapes.field)
                         .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)).padding(horizontal = 12.dp, vertical = 10.dp),
                 ) {
                     Text(
@@ -326,11 +326,11 @@ fun PersonalizationScreen(
                         val selected = settings.appIcon == icon
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onUpdate { it.copy(appIcon = icon) } }.padding(vertical = 2.dp),
+                            modifier = Modifier.clip(Shapes.field).clickable { onUpdate { it.copy(appIcon = icon) } }.padding(vertical = 2.dp),
                         ) {
                             Box(
-                                Modifier.size(56.dp).clip(RoundedCornerShape(16.dp))
-                                    .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)) else Modifier)
+                                Modifier.size(56.dp).clip(Shapes.panel)
+                                    .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, Shapes.panel) else Modifier)
                                     .padding(3.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -382,7 +382,7 @@ fun PersonalizationScreen(
 @Composable
 private fun ChoiceChip(label: String, selected: Boolean, dotColor: Color? = null, onClick: () -> Unit) {
     Row(
-        Modifier.clip(RoundedCornerShape(50))
+        Modifier.clip(Shapes.pill)
             .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp),

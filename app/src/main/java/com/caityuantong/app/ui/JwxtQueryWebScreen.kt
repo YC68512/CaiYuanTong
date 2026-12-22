@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -41,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.caityuantong.app.core.AppLog
+import com.caityuantong.app.ui.theme.Shapes
 
 private const val JWXT_HOST = "xk.huel.edu.cn"
 private const val JWXT_LOGIN_URL = "https://$JWXT_HOST/jwglxt/xtgl/login_slogin.html"
@@ -270,7 +270,7 @@ fun JwxtQueryWebScreen(
                 )
             }
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Button(onClick = { onReadClick() }, enabled = !busy && !probing, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { onReadClick() }, enabled = !busy && !probing, shape = Shapes.button, modifier = Modifier.fillMaxWidth()) {
                     Text(if (busy || probing) "正在读取…" else buttonLabel, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             }

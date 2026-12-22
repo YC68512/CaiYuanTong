@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -41,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.caityuantong.app.BuildConfig
 import com.caityuantong.app.data.personalization.AppIconStyle
 import com.caityuantong.app.ui.theme.LauncherIconManager
+import com.caityuantong.app.ui.theme.Shapes
 
 private const val MIT_LICENSE_TEXT = """MIT License
 
@@ -85,7 +85,7 @@ fun AboutScreen(appIcon: AppIconStyle = AppIconStyle.DEFAULT, onBack: () -> Unit
                         Image(
                             painter = painterResource(LauncherIconManager.iconRes(appIcon)),
                             contentDescription = "财院通图标",
-                            modifier = Modifier.size(58.dp).clip(RoundedCornerShape(16.dp)),
+                            modifier = Modifier.size(58.dp).clip(Shapes.panel),
                         )
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
@@ -137,7 +137,7 @@ fun AboutScreen(appIcon: AppIconStyle = AppIconStyle.DEFAULT, onBack: () -> Unit
                     )
                     Spacer(Modifier.height(2.dp))
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).padding(vertical = 4.dp),
+                        Modifier.fillMaxWidth().clip(Shapes.tile).padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         TextButton(

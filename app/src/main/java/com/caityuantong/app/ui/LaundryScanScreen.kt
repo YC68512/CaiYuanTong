@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
@@ -59,6 +58,7 @@ import androidx.core.content.ContextCompat
 import com.caityuantong.app.data.laundry.LaundryAlipay
 import com.caityuantong.app.data.laundry.LaundryGoods
 import com.caityuantong.app.data.laundry.LaundrySku
+import com.caityuantong.app.ui.theme.Shapes
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.Dispatchers
@@ -205,7 +205,7 @@ fun LaundryScanScreen(vm: LaundryViewModel, ui: LaundryUi, onBack: () -> Unit) {
                                         })
                                     }.onFailure { Toast.makeText(ctx, "无法打开通知设置，请手动到系统设置中允许财院通通知", Toast.LENGTH_LONG).show() }
                                 },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = Shapes.field,
                             ) { Text("打开通知设置", fontSize = 13.sp) }
                         }
                     }
@@ -224,7 +224,7 @@ fun LaundryScanScreen(vm: LaundryViewModel, ui: LaundryUi, onBack: () -> Unit) {
                             Spacer(Modifier.height(8.dp))
                             FilledTonalButton(
                                 onClick = { startScan() }, enabled = !scan.scanning && pay.canRescan,
-                                shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.height(40.dp),
+                                shape = Shapes.field, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.height(40.dp),
                                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
                             ) {
                                 if (scan.scanning) {
@@ -253,7 +253,7 @@ fun LaundryScanScreen(vm: LaundryViewModel, ui: LaundryUi, onBack: () -> Unit) {
                             }
                             scan.modes == null && scan.error != null -> item(key = "modes-retry") {
                                 Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
-                                    OutlinedButton(onClick = { vm.retryScanModes() }, shape = RoundedCornerShape(12.dp)) {
+                                    OutlinedButton(onClick = { vm.retryScanModes() }, shape = Shapes.field) {
                                         Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("重试读取模式与价格", fontSize = 13.sp)
@@ -409,7 +409,7 @@ private fun AlipayCheckoutSection(
             Spacer(Modifier.height(10.dp))
             FilledTonalButton(
                 onClick = onPay,
-                shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.height(44.dp).fillMaxWidth(),
+                shape = Shapes.field, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.height(44.dp).fillMaxWidth(),
                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             ) { Text(if (freeSelected) "确认 0 元启动（不调支付宝）" else "支付宝结算（真实下单）", fontSize = 15.sp, fontWeight = FontWeight.Bold) }
         }
@@ -417,13 +417,13 @@ private fun AlipayCheckoutSection(
             Spacer(Modifier.height(10.dp))
             FilledTonalButton(
                 onClick = onRetryPrepay,
-                shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.height(44.dp).fillMaxWidth(),
+                shape = Shapes.field, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.height(44.dp).fillMaxWidth(),
                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             ) { Text(if (pay.freeOrder) "重试 0 元确认（同一订单，不扣余额）" else "继续支付此订单（不重复下单）", fontSize = 14.sp, fontWeight = FontWeight.Bold) }
         }
         if (pay.phase == LaundryPayPhase.UNKNOWN && pay.orderCreated) {
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onRecheck, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onRecheck, shape = Shapes.field, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(5.dp))
                 Text("只读核验官方订单状态", fontSize = 13.sp)
@@ -470,14 +470,14 @@ private fun PendingResumePaymentSection(pay: LaundryPayUi, onRetry: () -> Unit, 
         if (pay.canRetry && pay.phase == LaundryPayPhase.FAILED) {
             Spacer(Modifier.height(10.dp))
             FilledTonalButton(
-                onClick = onRetry, shape = RoundedCornerShape(12.dp),
+                onClick = onRetry, shape = Shapes.field,
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.fillMaxWidth().height(44.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             ) { Text(if (pay.freeOrder) "重试 0 元确认（同一订单）" else "继续支付此订单（不重复下单）", fontSize = 14.sp, fontWeight = FontWeight.Bold) }
         }
         if (pay.phase == LaundryPayPhase.UNKNOWN && pay.orderCreated) {
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onRecheck, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onRecheck, shape = Shapes.field, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp)); Text("只读核验官方订单状态", fontSize = 13.sp)
             }
         }
@@ -524,7 +524,7 @@ private fun SkuOptionRow(sku: LaundrySku, selected: Boolean, enabled: Boolean, o
     Surface(
         onClick = { if (enabled) onSelect() },
         enabled = enabled,
-        shape = RoundedCornerShape(20.dp),
+        shape = Shapes.card,
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         tonalElevation = if (selected) 0.dp else 1.dp,
         shadowElevation = if (selected) 0.dp else 1.dp,

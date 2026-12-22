@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.caityuantong.app.data.personalization.SplashStyle
 import com.caityuantong.app.data.personalization.ThemeMode
 import com.caityuantong.app.ui.theme.AppBackdrop
+import com.caityuantong.app.ui.theme.Bar
 import com.caityuantong.app.ui.theme.CaiYuanTheme
 import kotlinx.coroutines.delay
 
@@ -116,9 +117,9 @@ fun CaiYuanApp(openLaundryRequest: Int = 0) {
             studyUi.info?.let { snackbar.showSnackbar(it); studyVm.consumeInfo() }
         }
 
-        // 悬浮底栏占位：底栏 58dp + 离手势条 12dp + 导航条安全区 + 8dp 呼吸
+        // 悬浮底栏占位：底栏 + 离手势条 + 导航条安全区 + 呼吸（尺寸统一在 Tokens 的 Bar 里）
         val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val barInset = 58.dp + 12.dp + navBottom + 8.dp
+        val barInset = Bar.height + Bar.bottomGap + navBottom + Bar.breathe
         // 只有 Android 12+ 的底栏才会用到模糊层；更低版本不录制全屏离屏图层，省掉每帧一次无用 pass
         val blurEnabled = Build.VERSION.SDK_INT >= 31
         val sceneLayer = rememberGraphicsLayer()

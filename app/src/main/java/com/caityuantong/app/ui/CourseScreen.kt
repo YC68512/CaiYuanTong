@@ -69,6 +69,7 @@ import com.caityuantong.app.data.personalization.PersonalizationSettings
 import com.caityuantong.app.data.personalization.Personalizer
 import com.caityuantong.app.data.personalization.TimetableDensity
 import com.caityuantong.app.data.personalization.TimetableStyle
+import com.caityuantong.app.ui.theme.Shapes
 import java.util.Calendar
 
 /** 调整后的课程块边框色（琥珀色），用来和教务原始课程区分。 */
@@ -266,7 +267,7 @@ fun CourseScreen(
                         OutlinedTextField(
                             value = ui.termStartInput, onValueChange = { vm.updateTermStart(it) },
                             placeholder = { Text("开学日期，如 2026-09-07", fontSize = 13.sp) }, singleLine = true,
-                            shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f),
+                            shape = Shapes.tile, modifier = Modifier.weight(1f),
                             textStyle = MaterialTheme.typography.bodyMedium,
                         )
                         TextButton(onClick = { vm.saveTermStart() }) { Text("保存") }
@@ -478,7 +479,7 @@ private fun SearchPanel(courses: List<Course>, query: String, onQueryChange: (St
         OutlinedTextField(
             value = query, onValueChange = onQueryChange,
             placeholder = { Text("搜课程名 / 老师 / 教室，如：数据结构", fontSize = 13.sp) },
-            singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth(),
+            singleLine = true, shape = Shapes.field, modifier = Modifier.fillMaxWidth(),
             textStyle = MaterialTheme.typography.bodyMedium,
         )
         if (q.isNotEmpty()) {
@@ -491,7 +492,7 @@ private fun SearchPanel(courses: List<Course>, query: String, onQueryChange: (St
                     val dayLabels = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
                     for (c in results) {
                         Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                            Modifier.fillMaxWidth().clip(Shapes.tile)
                                 .pointerInput(c) { detectTapGestures(onTap = { onPick(c) }) }
                                 .padding(horizontal = 6.dp, vertical = 7.dp),
                         ) {
@@ -525,7 +526,7 @@ private fun WeekSelectorRow(
     onOpenAdjustments: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        val badge = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primaryContainer)
+        val badge = Modifier.clip(Shapes.pill).background(MaterialTheme.colorScheme.primaryContainer)
             .then(if (onOpenOverview != null) Modifier.clickable(onClick = onOpenOverview) else Modifier)
             .padding(horizontal = 14.dp, vertical = 8.dp)
         Box(badge) {
@@ -555,7 +556,7 @@ private fun WeekSelectorRow(
         // 有本机调整时只留一枚「已调 N」胶囊，点开仍是同一个设置弹窗；设置入口已移到页头
         if (adjustmentActive > 0) {
             Box(
-                Modifier.clip(RoundedCornerShape(50)).background(ADJUST_TEXT.copy(alpha = 0.12f))
+                Modifier.clip(Shapes.pill).background(ADJUST_TEXT.copy(alpha = 0.12f))
                     .clickable(onClick = onOpenAdjustments)
                     .padding(horizontal = 8.dp, vertical = 3.dp),
             ) { Text("已调 $adjustmentActive", fontSize = 11.sp, color = ADJUST_TEXT, fontWeight = FontWeight.Medium) }
@@ -670,7 +671,7 @@ private fun WeekGrid(
                 val isToday = cal != null && cal.get(Calendar.YEAR) == todayY && cal.get(Calendar.MONTH) == todayM && cal.get(Calendar.DAY_OF_MONTH) == todayD
                 Column(
                     Modifier.weight(1f).padding(horizontal = 1.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(Shapes.field)
                         .background(if (isToday) MaterialTheme.colorScheme.primary else Color.Transparent)
                         .padding(vertical = 3.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -707,7 +708,7 @@ private fun WeekGrid(
                 BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 1.dp)) {
                     val colWidth: Dp = maxWidth
                     if (isToday) {
-                        Box(Modifier.fillMaxWidth().fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)))
+                        Box(Modifier.fillMaxWidth().fillMaxHeight().clip(Shapes.badge).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)))
                     }
                     for (p in 1..maxPeriod) {
                         Box(
@@ -786,7 +787,7 @@ private fun WeekGrid(
                         ) {
                             Box(Modifier.size(5.dp).clip(CircleShape).background(AppDangerColor()))
                             Box(
-                                Modifier.weight(1f).height(2.dp).clip(RoundedCornerShape(50))
+                                Modifier.weight(1f).height(2.dp).clip(Shapes.pill)
                                     .background(AppDangerColor().copy(alpha = 0.9f)),
                             )
                         }

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -37,13 +36,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.caityuantong.app.data.office.OfficialService
 import com.caityuantong.app.data.office.OfficialServices
+import com.caityuantong.app.ui.theme.Shapes
 
 /** 生活页「办事入口」：学校官网公开服务链接目录，点击后用系统浏览器打开官方页面。 */
 @Composable
 fun OfficeEntriesEntryCard(onOpen: () -> Unit) {
     SectionCard {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onOpen).padding(vertical = 2.dp),
+            Modifier.fillMaxWidth().clip(Shapes.tile).clickable(onClick = onOpen).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -108,7 +108,7 @@ fun OfficeEntriesScreen(onBack: () -> Unit) {
 private fun OfficialServiceRow(service: OfficialService, onClick: () -> Unit) {
     SectionCard {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 3.dp),
+            Modifier.fillMaxWidth().clip(Shapes.tile).clickable(onClick = onClick).padding(vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {

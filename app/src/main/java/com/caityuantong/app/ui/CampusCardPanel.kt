@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -33,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.caityuantong.app.data.campuscard.CampusCardRecord
+import com.caityuantong.app.ui.theme.Shapes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -74,7 +74,7 @@ fun CampusCardPanel(vm: CampusCardViewModel, ui: CampusCardUi, onOpenPay: () -> 
             } else {
                 FilledTonalButton(
                     onClick = { vm.openWeb() },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.field,
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -112,7 +112,7 @@ fun CampusCardPanel(vm: CampusCardViewModel, ui: CampusCardUi, onOpenPay: () -> 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FilledTonalButton(
                         onClick = onOpenPay,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.field,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -183,7 +183,7 @@ fun CampusCardPanel(vm: CampusCardViewModel, ui: CampusCardUi, onOpenPay: () -> 
             Spacer(Modifier.height(6.dp))
             // 整行可点：收起时仍能看到近期消费/充值条数，展开后才占空间显示页签与流水
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                Modifier.fillMaxWidth().clip(Shapes.field)
                     .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
                     .clickable { recordsExpanded = !recordsExpanded }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -216,7 +216,7 @@ fun CampusCardPanel(vm: CampusCardViewModel, ui: CampusCardUi, onOpenPay: () -> 
                         val selected = tab == t
                         Surface(
                             onClick = { tab = t },
-                            shape = RoundedCornerShape(50),
+                            shape = Shapes.pill,
                             color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                         ) {
                             Text(

@@ -16,19 +16,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -51,7 +44,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import com.caityuantong.app.laundry.LaundryFinishReminder
 import com.caityuantong.app.laundry.LaundryReminder
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -119,7 +111,7 @@ fun LaundryPanel(vm: LaundryViewModel, ui: LaundryUi, onOpenScan: () -> Unit = {
             Spacer(Modifier.height(8.dp))
             FilledTonalButton(
                 onClick = { vm.beginLogin(); showLogin = true },
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.field,
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -184,7 +176,7 @@ fun LaundryPanel(vm: LaundryViewModel, ui: LaundryUi, onOpenScan: () -> Unit = {
             Spacer(Modifier.height(8.dp))
             FilledTonalButton(
                 onClick = { vm.resetScan(); onOpenScan() },
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.field,
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -233,7 +225,7 @@ fun LaundryPanel(vm: LaundryViewModel, ui: LaundryUi, onOpenScan: () -> Unit = {
                                 val target = inArea.firstOrNull { it.id == ui.favoriteShopId } ?: inArea.firstOrNull()
                                 if (target != null) { reminderNotice = null; vm.selectShop(target.id) }
                             },
-                            shape = RoundedCornerShape(50),
+                            shape = Shapes.pill,
                             color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
                         ) {
                             Text(
@@ -255,7 +247,7 @@ fun LaundryPanel(vm: LaundryViewModel, ui: LaundryUi, onOpenScan: () -> Unit = {
                         val total = types?.sumOf { it.total }
                         Surface(
                             onClick = { reminderNotice = null; vm.selectShop(room.id) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.field,
                             color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.68f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -312,7 +304,7 @@ fun LaundryPanel(vm: LaundryViewModel, ui: LaundryUi, onOpenScan: () -> Unit = {
                                 freeNames.isNotEmpty() -> {
                                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         for (name in freeNames.take(24)) {
-                                            Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)) {
+                                            Surface(shape = Shapes.tile, color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)) {
                                                 Text(
                                                     name, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium,
                                                     color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -333,7 +325,7 @@ fun LaundryPanel(vm: LaundryViewModel, ui: LaundryUi, onOpenScan: () -> Unit = {
                     val otherReminder = ui.reminderShopId != null && !reminderHere
                     Spacer(Modifier.height(8.dp))
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.field,
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -393,7 +385,7 @@ fun LaundryPanel(vm: LaundryViewModel, ui: LaundryUi, onOpenScan: () -> Unit = {
             Spacer(Modifier.height(8.dp))
             val orders = ui.orders
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                Modifier.fillMaxWidth().clip(Shapes.field)
                     .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
                     .clickable { ordersExpanded = !ordersExpanded }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -459,7 +451,7 @@ private fun ActiveWashCard(wash: LaundryActiveWash) {
     val fraction = if (end != null && wash.startAtMillis != null) ((now - wash.startAtMillis).coerceIn(0L, end - wash.startAtMillis).toFloat() / total!!.toFloat()).coerceIn(0f, 1f) else null
 
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = Shapes.panel,
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.80f),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -498,7 +490,7 @@ private fun ActiveWashCard(wash: LaundryActiveWash) {
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
                         progress = { fraction },
-                        modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
+                        modifier = Modifier.fillMaxWidth().height(7.dp).clip(Shapes.pill),
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.60f),
                     )
@@ -535,7 +527,7 @@ private fun PendingLaundryOrderCard(order: LaundryOrder, onResume: () -> Unit) {
     val machineLabel = if (machine.all { it.isDigit() }) "${machine}号洗衣机" else machine
     val priceRaw = clean(order.payPrice).ifBlank { clean(order.markPrice) }
     val price = if (priceRaw.isBlank()) "以官方为准" else LaundryProtocol.displayAmount(priceRaw)
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.78f), modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = Shapes.panel, color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.78f), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("待支付洗衣订单", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.weight(1f))
@@ -546,7 +538,7 @@ private fun PendingLaundryOrderCard(order: LaundryOrder, onResume: () -> Unit) {
             Text("${clean(order.machineFunctionName).ifBlank { "洗衣" }} · 待支付 $price", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
             Spacer(Modifier.height(6.dp))
             FilledTonalButton(
-                onClick = onResume, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp), modifier = Modifier.height(38.dp),
+                onClick = onResume, shape = Shapes.field, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp), modifier = Modifier.height(38.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             ) { Text("继续完成这笔订单（不重复下单）", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
             Spacer(Modifier.height(3.dp))
@@ -600,41 +592,16 @@ private fun LaundryOrderRow(o: LaundryOrder) {
 
 @Composable
 private fun LaundryLoginDialog(vm: LaundryViewModel, ui: LaundryUi, onDismiss: () -> Unit) {
-    var phone by remember { mutableStateOf("") }
-    var sms by remember { mutableStateOf("") }
-    AppAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { AppDialogTitle("登录胖乖生活") },
-        text = {
-            Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "用手机号 + 短信验证码登录胖乖生活，和慧生活798是独立账号。登录令牌会加密保存在本机，下次打开自动恢复；退出登录即清除。",
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedTextField(
-                    value = phone, onValueChange = { phone = it.filter(Char::isDigit).take(11) },
-                    label = { Text("手机号") }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    shape = Shapes.field, modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedButton(onClick = { vm.sendSms(phone) }, enabled = !ui.sendingSms, shape = Shapes.field, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (ui.sendingSms) "发送中…" else "获取短信验证码", fontSize = 13.sp)
-                }
-                ui.smsNotice?.let {
-                    Text(it, fontSize = 12.sp, color = if (ui.smsIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-                }
-                OutlinedTextField(
-                    value = sms, onValueChange = { sms = it.filter(Char::isDigit).take(8) },
-                    label = { Text("短信验证码") }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    shape = Shapes.field, modifier = Modifier.fillMaxWidth(),
-                )
-                ui.loginError?.let { Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
-            AppDialogPrimary(if (ui.loggingIn) "登录中…" else "登录并读取", enabled = !ui.loggingIn, onClick = { vm.login(phone, sms) })
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+    SmsLoginDialog(
+        title = "登录胖乖生活",
+        description = "用手机号 + 短信验证码登录胖乖生活，和慧生活798是独立账号。登录令牌会加密保存在本机，下次打开自动恢复；退出登录即清除。",
+        sendingSms = ui.sendingSms,
+        smsNotice = ui.smsNotice,
+        smsNoticeIsError = ui.smsIsError,
+        loginError = ui.loginError,
+        loggingIn = ui.loggingIn,
+        onSendSms = { phone, _ -> vm.sendSms(phone) },
+        onLogin = { phone, sms -> vm.login(phone, sms) },
+        onDismiss = onDismiss,
     )
 }

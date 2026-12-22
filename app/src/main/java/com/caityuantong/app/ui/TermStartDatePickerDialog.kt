@@ -1,7 +1,6 @@
 package com.caityuantong.app.ui
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -14,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.caityuantong.app.ui.theme.Shapes
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -49,7 +49,7 @@ fun TermStartDatePickerDialog(
     // 外框、标题与底部按钮按全 App 对话框规范：实色 surface、24dp 圆角、标题统一、主操作实心
     DatePickerDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
+        shape = Shapes.dialog,
         colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
         confirmButton = {
             AppDialogPrimary(

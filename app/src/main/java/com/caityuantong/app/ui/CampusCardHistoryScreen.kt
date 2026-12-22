@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
@@ -46,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.caityuantong.app.data.campuscard.CampusCardRecord
+import com.caityuantong.app.ui.theme.Shapes
 import java.util.Locale
 
 private enum class HistoryType(val label: String) { ALL("全部"), EXPENSE("消费"), INCOME("收入/充值") }
@@ -157,7 +157,7 @@ fun CampusCardHistoryScreen(vm: CampusCardViewModel, ui: CampusCardUi, onBack: (
                             trailingIcon = if (query.isNotEmpty()) {
                                 { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, contentDescription = "清除搜索", modifier = Modifier.size(18.dp)) } }
                             } else null,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.field,
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp),
                         )
                     }
@@ -167,7 +167,7 @@ fun CampusCardHistoryScreen(vm: CampusCardViewModel, ui: CampusCardUi, onBack: (
                                 val selected = t == selectedType
                                 Surface(
                                     onClick = { type = t.name },
-                                    shape = RoundedCornerShape(50),
+                                    shape = Shapes.pill,
                                     color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                                 ) {
                                     Text(
@@ -187,7 +187,7 @@ fun CampusCardHistoryScreen(vm: CampusCardViewModel, ui: CampusCardUi, onBack: (
                                     val selected = m == month
                                     Surface(
                                         onClick = { month = m },
-                                        shape = RoundedCornerShape(50),
+                                        shape = Shapes.pill,
                                         color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
                                     ) {
                                         Text(
@@ -230,7 +230,7 @@ fun CampusCardHistoryScreen(vm: CampusCardViewModel, ui: CampusCardUi, onBack: (
                                 ui.historyHasMore -> OutlinedButton(
                                     onClick = { vm.loadHistory(reset = false) },
                                     enabled = !ui.historyLoading && !ui.historyLoadingMore,
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = Shapes.field,
                                 ) { Text("加载更多历史账单", fontSize = 13.sp) }
                                 records.isNotEmpty() -> Text(
                                     "已加载全部 ${records.size} 条账单",

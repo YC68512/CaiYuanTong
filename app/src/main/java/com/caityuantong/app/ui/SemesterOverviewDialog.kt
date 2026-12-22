@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.caityuantong.app.data.adjust.ComposedCourse
+import com.caityuantong.app.ui.theme.Shapes
 
 /**
  * 学期周次总览（校历定位用）：
@@ -82,7 +82,7 @@ fun SemesterOverviewDialog(
                         val isCurrent = currentWeek == w
                         val isSelected = selectedWeek == w
                         val count = courses.count { w in it.course.weeks }
-                        val shape = RoundedCornerShape(10.dp)
+                        val shape = Shapes.tile
                         val base = Modifier.fillMaxWidth().clip(shape)
                             .background(
                                 when {

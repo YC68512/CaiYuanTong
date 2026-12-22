@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -55,6 +54,7 @@ import com.caityuantong.app.data.adjust.AdjustProposal
 import com.caityuantong.app.data.adjust.NoticeParser
 import com.caityuantong.app.data.xuexitong.XtItem
 import com.caityuantong.app.data.xuexitong.XtNotice
+import com.caityuantong.app.ui.theme.Shapes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -157,14 +157,14 @@ fun StudyScreen(
         }
         Spacer(Modifier.height(4.dp))
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(Shapes.field)
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)).padding(2.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             StudyTab.values().forEach { t ->
                 val selected = ui.tab == t
                 Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                    Modifier.weight(1f).clip(Shapes.tile)
                         .background(if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
                         .clickable { vm.selectTab(t) }
                         .padding(vertical = 7.dp),
@@ -225,7 +225,7 @@ private fun XuexitongPanel(vm: StudyViewModel, xtVm: XuexitongViewModel, ui: Xue
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     val warnSync = !ui.loading && (notComplete || ui.legacyCache)
                     Box(
-                        Modifier.clip(RoundedCornerShape(50))
+                        Modifier.clip(Shapes.pill)
                             .background(if (warnSync) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant)
                             .padding(horizontal = 8.dp, vertical = 2.dp),
                     ) {
@@ -242,7 +242,7 @@ private fun XuexitongPanel(vm: StudyViewModel, xtVm: XuexitongViewModel, ui: Xue
             }
             FilledTonalButton(
                 onClick = { vm.openXuexitongWeb() }, enabled = !ui.loading,
-                shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                shape = Shapes.field, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.primary,
@@ -258,7 +258,7 @@ private fun XuexitongPanel(vm: StudyViewModel, xtVm: XuexitongViewModel, ui: Xue
         // 读取设置默认收起：扫描范围、读取范围说明都属于「偶尔要改」的项，不占首屏
         Spacer(Modifier.height(2.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { showReadOptions = !showReadOptions }
+            Modifier.fillMaxWidth().clip(Shapes.tile).clickable { showReadOptions = !showReadOptions }
                 .padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -329,7 +329,7 @@ private fun XuexitongPanel(vm: StudyViewModel, xtVm: XuexitongViewModel, ui: Xue
             val noticeCount = ui.notices.orEmpty().size
             Spacer(Modifier.height(6.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                Modifier.fillMaxWidth().clip(Shapes.field)
                     .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
                     .clickable { xtVm.toggleResultsCollapsed() }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -465,7 +465,7 @@ private fun XtItemRow(it: XtItem, muted: Boolean = false, dupCount: Int = 0) {
             )
             if (badge != null) {
                 Spacer(Modifier.width(6.dp))
-                Box(Modifier.clip(RoundedCornerShape(50)).background(badgeBg).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                Box(Modifier.clip(Shapes.pill).background(badgeBg).padding(horizontal = 6.dp, vertical = 1.dp)) {
                     Text(badge, fontSize = 10.sp, color = badgeFg, fontWeight = FontWeight.Medium, maxLines = 1)
                 }
             }
@@ -494,7 +494,7 @@ private fun StudyEmptyState(icon: ImageVector, title: String, body: String) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
-            Modifier.size(60.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)),
+            Modifier.size(60.dp).clip(Shapes.card).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
@@ -569,7 +569,7 @@ private fun GradesPanel(vm: StudyViewModel, ui: StudyUi) {
                         Spacer(Modifier.height(6.dp))
                         LinearProgressIndicator(
                             progress = { ratio.toFloat() },
-                            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                            modifier = Modifier.fillMaxWidth().height(8.dp).clip(Shapes.pill),
                             color = MaterialTheme.colorScheme.primary,
                             trackColor = MaterialTheme.colorScheme.surfaceVariant,
                         )
@@ -631,7 +631,7 @@ private fun CreditCategoryRow(cat: CreditCategory) {
         Spacer(Modifier.height(3.dp))
         LinearProgressIndicator(
             progress = { ratio.toFloat() },
-            modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)),
+            modifier = Modifier.fillMaxWidth().height(5.dp).clip(Shapes.pill),
             color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
         )
@@ -647,7 +647,7 @@ private fun CreditCategoryRow(cat: CreditCategory) {
 @Composable
 private fun ScopeChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.clip(RoundedCornerShape(50))
+        Modifier.clip(Shapes.pill)
             .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 5.dp),

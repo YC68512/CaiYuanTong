@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
@@ -57,7 +56,7 @@ fun AppAlertDialog(
         icon = icon,
         title = title,
         text = text,
-        shape = DialogShape,
+        shape = Shapes.dialog,
         containerColor = MaterialTheme.colorScheme.surface,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = MaterialTheme.colorScheme.onSurface,
@@ -65,9 +64,6 @@ fun AppAlertDialog(
         tonalElevation = 0.dp,
     )
 }
-
-/** 对话框圆角：全 App 统一 24dp。 */
-private val DialogShape = RoundedCornerShape(24.dp)
 
 /** 统一的对话框标题：一套字号字重，左对齐。 */
 @Composable

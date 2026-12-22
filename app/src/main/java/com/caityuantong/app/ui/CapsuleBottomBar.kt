@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Home
@@ -68,6 +67,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.caityuantong.app.ui.theme.Bar
+import com.caityuantong.app.ui.theme.Shapes
 
 /** 未选中态的线框图标；选中时换成 TabItem 里的实心图标。 */
 private val OUTLINED_ICONS: Map<String, androidx.compose.ui.graphics.vector.ImageVector> = mapOf(
@@ -76,12 +77,6 @@ private val OUTLINED_ICONS: Map<String, androidx.compose.ui.graphics.vector.Imag
     "life" to Icons.Outlined.Home,
     "me" to Icons.Outlined.Person,
 )
-
-/** 底栏尺寸：悬浮胶囊，左右 16dp，高 58dp，离手势条 12dp。 */
-private val BarSideInset = 16.dp
-private val BarHeight = 58.dp
-private val BarBottomGap = 12.dp
-private val BarBlurRadius = 18.dp
 
 /**
  * 悬浮玻璃胶囊底栏：
@@ -101,9 +96,9 @@ fun CapsuleBottomBar(
 ) {
     val dark = isDarkUi()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val shape = RoundedCornerShape(50)
+    val shape = Shapes.pill
     val density = LocalDensity.current
-    val blurPx = with(density) { BarBlurRadius.toPx() }
+    val blurPx = with(density) { Bar.blurRadius.toPx() }
     // 底栏在窗口中的位置：录制层的坐标以窗口左上角为原点，绘制时要平移回来，否则会显示成屏幕左上角的内容
     var barTopLeft by remember { mutableStateOf(Offset.Zero) }
 
@@ -115,8 +110,8 @@ fun CapsuleBottomBar(
     Box(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = BarSideInset)
-            .padding(bottom = navBottom + BarBottomGap)
+            .padding(horizontal = Bar.sideInset)
+            .padding(bottom = navBottom + Bar.bottomGap)
             .onGloballyPositioned { coords ->
                 val p = coords.positionInWindow()
                 barTopLeft = Offset(p.x.toFloat(), p.y.toFloat())
@@ -125,7 +120,7 @@ fun CapsuleBottomBar(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(BarHeight)
+                .height(Bar.height)
                 .shadow(10.dp, shape, clip = false)
                 .clip(shape),
         ) {
@@ -159,7 +154,7 @@ fun CapsuleBottomBar(
                     },
             )
             // ④ 前景：选中柔光胶囊 + 四项
-            BoxWithConstraints(Modifier.fillMaxWidth().height(BarHeight)) {
+            BoxWithConstraints(Modifier.fillMaxWidth().height(Bar.height)) {
                 val selectedIndex = tabs.indexOfFirst { it.key == selectedKey }.coerceAtLeast(0)
                 val tabWidth = maxWidth / tabs.size
                 val indicatorX by animateDpAsState(
@@ -180,7 +175,7 @@ fun CapsuleBottomBar(
                             .height(42.dp)
                             .background(
                                 MaterialTheme.colorScheme.primary.copy(alpha = if (dark) 0.18f else 0.10f),
-                                RoundedCornerShape(50),
+                                Shapes.pill,
                             )
                             .background(
                                 Brush.verticalGradient(
@@ -189,7 +184,7 @@ fun CapsuleBottomBar(
                                         Color.Transparent,
                                     ),
                                 ),
-                                RoundedCornerShape(50),
+                                Shapes.pill,
                             ),
                     )
                 }

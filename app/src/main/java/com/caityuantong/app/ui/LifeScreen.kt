@@ -16,7 +16,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.rememberScrollState
 import com.caityuantong.app.ui.theme.Shapes
 import com.caityuantong.app.ui.theme.Space
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -214,16 +213,22 @@ private fun WalletCell(label: String, value: String, muted: Boolean, modifier: M
     }
 }
 
+/** 低频工具入口：加新入口时只需要在 [ToolGrid] 的列表里加一行。 */
+private data class ToolEntry(val title: String, val subtitle: String, val onClick: () -> Unit)
+
 /** 低频工具宫格：办事入口 / 校园百科 / 立体地图，等宽三列。 */
 @Composable
 private fun ToolGrid(onOffice: () -> Unit, onWiki: () -> Unit, onMap: () -> Unit) {
+    val entries = listOf(
+        ToolEntry("办事入口", "官方服务", onOffice),
+        ToolEntry("校园百科", "离线速查", onWiki),
+        ToolEntry("立体地图", "双校区", onMap),
+    )
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Space.page, vertical = Space.s),
         horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
-        ToolTile("办事入口", "官方服务", Modifier.weight(1f), onOffice)
-        ToolTile("校园百科", "离线速查", Modifier.weight(1f), onWiki)
-        ToolTile("立体地图", "双校区", Modifier.weight(1f), onMap)
+        entries.forEach { entry -> ToolTile(entry.title, entry.subtitle, Modifier.weight(1f), entry.onClick) }
     }
 }
 
@@ -288,7 +293,7 @@ private fun WeatherCard(ui: WeatherUi, onRefresh: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Surface(
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.field,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(

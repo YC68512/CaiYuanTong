@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -46,13 +45,14 @@ import androidx.compose.ui.unit.sp
 import com.caityuantong.app.data.encyclopedia.EncyclopediaBook
 import com.caityuantong.app.data.encyclopedia.EncyclopediaContent
 import com.caityuantong.app.data.encyclopedia.EncyclopediaEntry
+import com.caityuantong.app.ui.theme.Shapes
 
 /** 生活页底部的百科轻量入口：离线精选词条，点开后可分类浏览和搜索。 */
 @Composable
 fun EncyclopediaEntryCard(onOpen: () -> Unit) {
     SectionCard {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onOpen).padding(vertical = 2.dp),
+            Modifier.fillMaxWidth().clip(Shapes.tile).clickable(onClick = onOpen).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -94,7 +94,7 @@ fun EncyclopediaScreen(onBack: () -> Unit) {
                     val count = EncyclopediaContent.entriesFor(b).size
                     Surface(
                         onClick = { book = b },
-                        shape = RoundedCornerShape(50),
+                        shape = Shapes.pill,
                         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                     ) {
                         Text(
@@ -113,7 +113,7 @@ fun EncyclopediaScreen(onBack: () -> Unit) {
                 trailingIcon = if (query.isNotEmpty()) {
                     { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, contentDescription = "清除搜索", modifier = Modifier.size(18.dp)) } }
                 } else null,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.field,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp),
             )
             val list = EncyclopediaContent.search(book, query)
@@ -126,7 +126,7 @@ fun EncyclopediaScreen(onBack: () -> Unit) {
                     items(list, key = { it.id }) { entry ->
                         SectionCard {
                             Column(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { opened = entry }.padding(vertical = 2.dp),
+                                Modifier.fillMaxWidth().clip(Shapes.tile).clickable { opened = entry }.padding(vertical = 2.dp),
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(entry.category, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)

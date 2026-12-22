@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.caityuantong.app.core.AppLog
 import com.caityuantong.app.data.personalization.ThemeMode
+import com.caityuantong.app.ui.theme.Shapes
 
 private const val CAMPUS_CARD_HOST = "yktwx2.huel.edu.cn"
 private const val CAMPUS_CARD_URL = "https://$CAMPUS_CARD_HOST/"
@@ -197,7 +197,7 @@ fun CampusCardWebScreen(vm: CampusCardViewModel, ui: CampusCardUi) {
                 )
             }
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Button(onClick = { onReadClick() }, enabled = !ui.loading && !probing, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { onReadClick() }, enabled = !ui.loading && !probing, shape = Shapes.button, modifier = Modifier.fillMaxWidth()) {
                     Text(if (ui.loading || probing) "正在读取…" else "读取一卡通", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             }
