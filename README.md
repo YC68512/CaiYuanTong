@@ -103,7 +103,10 @@ app/src/main/java/com/caityuantong/app/
 └── MainActivity.kt
 app/src/main/assets/   # 离线地图等本地资源
 app/src/test/          # JVM 单元测试
+docs/                  # 静态官网（index.html / styles.css / script.js，可直接用于 GitHub Pages）
 ```
+
+官网下载按钮指向 CNB 制品库直链，仓库不存放 APK 二进制（沿用「归档 APK 不入库」的规则）。
 
 ## 参与贡献
 

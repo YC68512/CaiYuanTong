@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>财院通 v0.41.0 · 河南财经政法大学非官方 Android 校园助手</title>
+  <meta name="description" content="财院通是面向河南财经政法大学同学的非官方开源 Android 校园助手，免费、无广告。查看功能、隐私设计与安装说明，直接下载 v0.41.0 正式安装包。">
+  <meta name="theme-color" content="#f4f7fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a1120" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="财院通 · 把校园日常，装进一个 App">
+  <meta property="og:description" content="面向河南财经政法大学同学的非官方开源 Android 校园助手。v0.41.0 正式安装包，Android 8.0 及以上。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%230ea39a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M14 21c6-1.4 11-.4 18 3 7-3.4 12-4.4 18-3v22c-6-1.4-11-.4-18 3-7-3.4-12-4.4-18-3V21z' fill='%23fff'/%3E%3Cpath d='M32 24v22' stroke='%231d4ed8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="财院通，回到页面顶部">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 5h5.5a4 4 0 0 1 4 4v10.5a3 3 0 0 0-3-3H2.5V5Z"/>
+            <path d="M21.5 5H16a4 4 0 0 0-4 4v10.5a3 3 0 0 1 3-3h6.5V5Z"/>
+          </svg>
+        </span>
+        <span class="brand-name">财院通</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="打开导航菜单">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+
+      <nav class="site-nav" id="primary-nav" aria-label="主导航">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#features" data-spy>功能</a></li>
+          <li><a class="nav-link" href="#look" data-spy>界面</a></li>
+          <li><a class="nav-link" href="#download" data-spy>下载</a></li>
+          <li><a class="nav-link" href="#faq" data-spy>常见问题</a></li>
+          <li>
+            <a class="nav-link nav-link--ext" href="https://github.com/YC68512/CaiYuanTong" target="_blank" rel="noopener noreferrer">
+              GitHub
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 5h5v5"/><path d="M10 14 19 5"/><path d="M19 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/>
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ===== 首屏 Hero ===== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-badge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            河南财经政法大学 · 非官方校园助手
+          </p>
+          <h1 id="hero-title">把校园日常，装进<span class="grad">一个 App</span></h1>
+          <p class="hero-lead">财院通是面向河南财经政法大学同学的非官方开源 Android 校园助手。课表、成绩、公告、一卡通和洗衣房，都能在一个 App 里处理。</p>
+
+          <ul class="hero-tags" aria-label="应用概要">
+            <li class="tag">Android 8.0+</li>
+            <li class="tag">免费开源</li>
+            <li class="tag tag--ver">v0.41.0</li>
+          </ul>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="https://maven.cnb.cool/caiyuantong-2026/maven/-/packages/cnb/caiyuantong/0.41.0/CaiYuanTong.apk" download="CaiYuanTong-v0.41.0.apk" data-download-link>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4v10"/><path d="m8 10.5 4 4 4-4"/><path d="M5 19h14"/>
+              </svg>
+              下载 Android 安装包
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/YC68512/CaiYuanTong" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 5h5v5"/><path d="M10 14 19 5"/><path d="M19 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/>
+              </svg>
+              查看 GitHub 源码
+            </a>
+          </div>
+
+          <p class="ua-hint" data-ua-hint hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/>
+            </svg>
+            <span>如果无法下载，请点右上角选择在浏览器中打开</span>
+          </p>
+
+          <p class="hero-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/>
+            </svg>
+            非官方学生项目，与学校及相关服务商无隶属关系。
+          </p>
+        </div>
+
+        <!-- 纯 CSS 界面示意（非实机截图） -->
+        <figure class="hero-visual">
+          <div class="phone-wrap">
+            <span class="mock-badge"><span class="mock-badge-dot" aria-hidden="true"></span>界面示意</span>
+            <div class="phone" aria-hidden="true">
+              <div class="phone-screen">
+                <div class="p-status">
+                  <span>08:20</span>
+                  <span class="p-signal"><i></i><i></i><i></i><b></b></span>
+                </div>
+                <div class="p-head">
+                  <div>
+                    <p class="p-kicker">周三</p>
+                    <p class="p-title">今日课表</p>
+                  </div>
+                  <span class="p-chip">第 8 周</span>
+                </div>
+                <div class="p-days">
+                  <span>一</span><span>二</span><span class="on">三</span><span>四</span><span>五</span>
+                </div>
+                <div class="p-courses">
+                  <div class="p-course c1">
+                    <span class="p-slot">1–2 节</span>
+                    <div class="p-info"><strong>高等数学</strong><small>教学楼 · 302</small></div>
+                  </div>
+                  <div class="p-course c2">
+                    <span class="p-slot">3–4 节</span>
+                    <div class="p-info"><strong>大学英语</strong><small>教学楼 · 105</small></div>
+                  </div>
+                  <div class="p-course c3">
+                    <span class="p-slot">5–6 节</span>
+                    <div class="p-info"><strong>微观经济学</strong><small>教学楼 · 208</small></div>
+                  </div>
+                  <div class="p-course c4">
+                    <span class="p-slot">7–8 节</span>
+                    <div class="p-info"><strong>大学体育</strong><small>运动场</small></div>
+                  </div>
+                </div>
+                <div class="p-dock">
+                  <span class="on">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>
+                    </svg>
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2.5 5h5.5a4 4 0 0 1 4 4v10.5a3 3 0 0 0-3-3H2.5V5Z"/><path d="M21.5 5H16a4 4 0 0 0-4 4v10.5a3 3 0 0 1 3-3h6.5V5Z"/>
+                    </svg>
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 15h3"/>
+                    </svg>
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption>界面示意 · 非实机截图</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===== 功能 ===== -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">功能</p>
+          <h2 class="section-title" id="features-title"><span class="nowrap">校园里高频的事，</span><span class="nowrap">尽量在一个 App 里完成</span></h2>
+          <p class="section-lead">从每天要看的课表和公告，到一卡通、快递与洗衣房，财院通把分散的校园信息集中到了一起。</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <span class="card-no" aria-hidden="true">01</span>
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="3"/>
+                <path d="M8 3v4M16 3v4M3 10h18"/>
+                <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>
+              </svg>
+            </span>
+            <h3>课表与学业</h3>
+            <p>教务课表同步，也支持手动新增、修改、删除课程；重新同步后保留本机修改，可单门或全部恢复教务默认。还能查看成绩、官方 GPA、学分进度、考试安排与空闲教室；空闲教室在进入页面或调整条件时自动刷新，约 30 分钟内不重复请求，成绩、考试和课表仍为手动读取。</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="card-no" aria-hidden="true">02</span>
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 6.5C10.2 5 7.8 4.4 4 4.8v13c3.8-.4 6.2.2 8 1.7 1.8-1.5 4.2-2.1 8-1.7v-13c-3.8-.4-6.2.2-8 1.7Z"/>
+                <path d="M12 6.5v13"/>
+                <path d="M7 9.2h2.4M7 12.2h2.4M14.6 9.2H17M14.6 12.2H17"/>
+              </svg>
+            </span>
+            <h3>学习通与公告</h3>
+            <p>学习通的作业、考试和通知以只读方式聚合，打开就能看到；后台约每 2 小时自动刷新，打开 App 时距上次成功超过 90 分钟会补读，不会发送新作业、通知或成绩提醒。刷新受网络、学校服务状态和系统省电策略影响，会话过期需重新登录。校园公告支持分页浏览、搜索、收藏与正文阅读。</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="card-no" aria-hidden="true">03</span>
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 4.5 3.5 6.8v12.7L9 17.2l6 2.3 5.5-2.3V4.5L15 6.8 9 4.5Z"/>
+                <path d="M9 4.5v12.7M15 6.8v12.7"/>
+              </svg>
+            </span>
+            <h3>校园百科与地图</h3>
+            <p>校园百科随时查阅，双校区离线地图与办事入口一并收好，初来乍到也能少走些弯路。</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="card-no" aria-hidden="true">04</span>
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 8.2 12 3.5 3 8.2v7.6l9 4.7 9-4.7V8.2Z"/>
+                <path d="M3.3 8.4 12 13l8.7-4.6"/>
+                <path d="M12 13v7.2"/>
+                <path d="M7.6 5.9 16.4 10.5v3"/>
+              </svg>
+            </span>
+            <h3>快递中心</h3>
+            <p>在你主动授权通知使用权后，于本机聚合菜鸟、拼多多、京东、顺丰及微信「物流助手」的快递通知，按待取件、运输中、已签收分区，支持取件码复制和标记已取。淘宝、拼多多身份码提供官方 App 快捷入口，由官方 App 动态生成，财院通不读取、不保存；只做通知聚合，不提供完整物流轨迹查询。</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="card-no" aria-hidden="true">05</span>
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="5" width="19" height="14" rx="3"/>
+                <path d="M2.5 10h19"/>
+                <path d="M6.5 15h3"/>
+              </svg>
+            </span>
+            <h3>一卡通</h3>
+            <p>只读查看余额与流水，支持账单筛选统计，并提供学校官方付款码页面；没有充值、挂失这类功能。还可查看郑东校区学生宿舍电费：显示当前官方绑定房间（空调或照明）的剩余电量，「切换」可在财院通内打开官方电费页面调整房间。电费只读、不提供缴费，内嵌页面的缴费按钮已隐藏并拦截；其他校区电费、水费、宽带暂未接入。</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="card-no" aria-hidden="true">06</span>
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="2.8" width="16" height="18.4" rx="3.2"/>
+                <circle cx="12" cy="13.4" r="4.3"/>
+                <path d="M8.6 6.2h.01M12 6.2h.01"/>
+                <path d="M9.8 13.6c1.2-.9 2.1.9 3.3 0 .5-.4 1-.4 1.5 0"/>
+              </svg>
+            </span>
+            <h3>洗衣房</h3>
+            <p>只读空闲看板与空闲提醒，支持扫码识机、模式和价格查看、0 元自洁确认；支付在支付宝官方收银台完成，还能恢复待支付订单、接收后台洗完成提醒。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 界面与隐私 ===== -->
+    <section class="section section--soft" id="look" aria-labelledby="look-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">界面与隐私</p>
+          <h2 class="section-title" id="look-title"><span class="nowrap">克制的界面，</span><span class="nowrap">清楚的隐私边界</span></h2>
+          <p class="section-lead">底栏和卡片保持统一的视觉语言，同时把账号与数据留在它们该在的地方。</p>
+        </div>
+
+        <div class="look-grid">
+          <article class="panel">
+            <div class="ui-previews" aria-hidden="true">
+              <div class="ui-tile">
+                <div class="ui-stage ui-stage--glass">
+                  <span class="glass-orb glass-orb--a"></span>
+                  <span class="glass-orb glass-orb--b"></span>
+                  <div class="mini-dock"><i class="on"></i><i></i><i></i><i></i></div>
+                </div>
+                <p class="ui-label">玻璃底栏</p>
+              </div>
+              <div class="ui-tile">
+                <div class="ui-stage ui-stage--cards">
+                  <div class="mini-card"><span class="mini-bar"></span><span class="mini-line" style="width:58%"></span></div>
+                  <div class="mini-card"><span class="mini-bar bar-teal"></span><span class="mini-line" style="width:44%"></span></div>
+                  <div class="mini-card"><span class="mini-bar bar-violet"></span><span class="mini-line" style="width:52%"></span></div>
+                </div>
+                <p class="ui-label">实色卡片</p>
+              </div>
+              <div class="ui-tile">
+                <div class="ui-stage ui-stage--theme">
+                  <div class="theme-half theme-half--light"><span class="theme-card"></span></div>
+                  <div class="theme-half theme-half--dark"><span class="theme-card"></span></div>
+                </div>
+                <p class="ui-label">深浅主题</p>
+              </div>
+            </div>
+
+            <h3 class="panel-title">悬浮玻璃底栏，统一实色卡片</h3>
+            <p class="panel-text">底栏采用悬浮的液态玻璃样式，内容区则保持统一的实色卡片，信息层级清楚，不会抢走注意力。</p>
+
+            <ul class="ui-notes">
+              <li>
+                <strong>悬浮液态玻璃底栏</strong>
+                <span>常用入口集中在底部，方便单手操作。</span>
+              </li>
+              <li>
+                <strong>统一实色内容卡片</strong>
+                <span>页面以实色卡片分区，信息层级更清楚。</span>
+              </li>
+              <li>
+                <strong>浅色与深色主题</strong>
+                <span>提供浅色与深色两套主题配色。</span>
+              </li>
+            </ul>
+          </article>
+
+          <aside class="privacy-panel" aria-labelledby="privacy-title">
+            <div class="privacy-head">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3 4.5 6v5.5c0 4.4 3 8.3 7.5 9.5 4.5-1.2 7.5-5.1 7.5-9.5V6L12 3Z"/>
+                  <path d="m8.8 12 2.2 2.2 4.2-4.4"/>
+                </svg>
+              </span>
+              <div>
+                <p class="privacy-kicker">隐私设计</p>
+                <h3 id="privacy-title">少收集，本地优先</h3>
+              </div>
+            </div>
+
+            <p class="privacy-intro">财院通不内置账号或密钥，尽量让账号与会话留在你的手机和官方页面里。下面是它实际采用的做法，而不是一句“绝对安全”的承诺：</p>
+
+            <ul class="privacy-list">
+              <li>
+                <span class="p-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
+                <div>
+                  <strong>登录在官方页面完成</strong>
+                  <p>不内置账号或密钥，也不在第三方服务器保存密码。</p>
+                </div>
+              </li>
+              <li>
+                <span class="p-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
+                <div>
+                  <strong>不保存明文密码</strong>
+                  <p>学习通、教务的网页会话 Cookie 使用 Android Keystore 加密保存在本机，仅用于对应官方只读接口；不保存密码，应用与站点也不包含账号、密钥、签名文件或任何真实用户数据。</p>
+                </div>
+              </li>
+              <li>
+                <span class="p-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
+                <div>
+                  <strong>一卡通只读</strong>
+                  <p>只查看余额、流水与账单统计，不提供充值和挂失。</p>
+                </div>
+              </li>
+              <li>
+                <span class="p-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
+                <div>
+                  <strong>支付在官方收银台完成</strong>
+                  <p>洗衣房付款跳转支付宝官方收银台完成。</p>
+                </div>
+              </li>
+              <li>
+                <span class="p-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
+                <div>
+                  <strong>没有广告和统计 SDK</strong>
+                  <p>没有自建服务器，也不接入广告或用户行为统计工具。</p>
+                </div>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 下载与安装 ===== -->
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="container">
+        <div class="download-card">
+          <div class="dl-grid">
+            <div class="dl-main">
+              <p class="eyebrow">下载与安装</p>
+              <h2 class="section-title" id="download-title">获取财院通 Android 安装包</h2>
+              <p class="section-lead">当前正式版 <span data-config="version">v0.41.0</span>。安装包由作者签名并随本站一起发布，点击按钮即可直接下载。</p>
+
+              <dl class="spec-grid">
+                <div class="spec">
+                  <dt>当前版本</dt>
+                  <dd data-config="version">v0.41.0</dd>
+                </div>
+                <div class="spec">
+                  <dt>系统要求</dt>
+                  <dd>Android 8.0 及以上</dd>
+                </div>
+                <div class="spec">
+                  <dt>安装包大小</dt>
+                  <dd data-config="size">约 8.8 MB</dd>
+                </div>
+                <div class="spec">
+                  <dt>安装包文件</dt>
+                  <dd class="mono" data-config="apkName">CaiYuanTong-v0.41.0.apk</dd>
+                </div>
+              </dl>
+
+              <div class="download-actions">
+                <a class="btn btn-primary btn-lg" href="https://maven.cnb.cool/caiyuantong-2026/maven/-/packages/cnb/caiyuantong/0.41.0/CaiYuanTong.apk" download="CaiYuanTong-v0.41.0.apk" data-download-link>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 4v10"/><path d="m8 10.5 4 4 4-4"/><path d="M5 19h14"/>
+                  </svg>
+                  下载 Android 安装包
+                </a>
+                <button class="btn btn-secondary btn-lg" type="button" data-copy-target="page-url" data-copy-silent="true" data-copy-label="复制本页链接">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                  </svg>
+                  <span data-copy-text>复制本页链接</span>
+                </button>
+              </div>
+
+              <p class="ua-hint" data-ua-hint hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/>
+                </svg>
+                <span>如果无法下载，请点右上角选择在浏览器中打开</span>
+              </p>
+
+              <div class="sha-box">
+                <div class="sha-head">
+                  <span class="sha-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 3 4.5 6v5.5c0 4.4 3 8.3 7.5 9.5 4.5-1.2 7.5-5.1 7.5-9.5V6L12 3Z"/>
+                    </svg>
+                    SHA-256 校验值
+                  </span>
+                  <button class="copy-btn" type="button" data-copy-target="sha256" data-copy-label="复制">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                    </svg>
+                    <span data-copy-text>复制</span>
+                  </button>
+                </div>
+                <code class="sha-value" id="sha256" data-config="sha256">02e0b2d626e909008c01d8700253e651e24f154ac1a544b850ff42d0ed87b507</code>
+              </div>
+            </div>
+
+            <div class="dl-side">
+              <div class="install-panel">
+                <h3>三步完成安装</h3>
+                <ol class="steps">
+                  <li>
+                    <span class="step-no" aria-hidden="true">1</span>
+                    <div>
+                      <strong>下载安装包</strong>
+                      <p>点击「下载 Android 安装包」，把 CaiYuanTong-v0.41.0.apk 保存到手机。</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="step-no" aria-hidden="true">2</span>
+                    <div>
+                      <strong>允许本次安装</strong>
+                      <p>按系统提示，允许从该来源安装应用。</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="step-no" aria-hidden="true">3</span>
+                    <div>
+                      <strong>安装并打开</strong>
+                      <p>完成安装后打开财院通，按应用内引导使用各项功能。</p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="safety-notes">
+            <h3 class="safety-title">
+              <span class="safety-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3 4.5 6v5.5c0 4.4 3 8.3 7.5 9.5 4.5-1.2 7.5-5.1 7.5-9.5V6L12 3Z"/>
+                  <path d="M12 8.5v4.5"/><path d="M12 16h.01"/>
+                </svg>
+              </span>
+              安全提醒
+            </h3>
+            <ul class="safety-list">
+              <li>
+                <strong>认准下载来源</strong>
+                <span>只从本页、项目 GitHub 仓库或作者提供的链接下载安装包。</span>
+              </li>
+              <li>
+                <strong>关于“未知开发者”提示</strong>
+                <span>Android 提示“未知开发者”是自签安装包的正常提示，但不要关闭系统安全防护。</span>
+              </li>
+              <li>
+                <strong>升级保留同一来源</strong>
+                <span>以后升级正式版时请保留同一来源，不要同时混装调试版和正式版。</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 常见问题 ===== -->
+    <section class="section section--soft" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <div class="faq-intro">
+          <div class="section-head">
+            <p class="eyebrow">常见问题</p>
+            <h2 class="section-title" id="faq-title"><span class="nowrap">关于财院通，</span><span class="nowrap">你可能想先了解这些</span></h2>
+            <p class="section-lead">关于官方身份、收费、账号与隐私、自动刷新、功能范围和安装提示的说明，都在这里。</p>
+          </div>
+          <a class="faq-more-link" href="https://github.com/YC68512/CaiYuanTong/issues" target="_blank" rel="noopener noreferrer">
+            还有别的问题？到 GitHub Issues 反馈
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 5h5v5"/><path d="M10 14 19 5"/><path d="M19 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/>
+            </svg>
+          </a>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>这是学校官方 App 吗？</summary>
+            <div class="faq-answer">
+              <p>不是。财院通是面向河南财经政法大学同学的非官方学生开源项目，与学校及相关服务商没有隶属关系。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>使用要收费吗？</summary>
+            <div class="faq-answer">
+              <p>应用本身完全免费、开源（MIT 许可证），没有广告。但当你使用洗衣房等需要调用学校或第三方官方服务的功能时，相关服务本身可能产生实际费用，由对应服务方收取。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>iPhone 或 iOS 能用吗？</summary>
+            <div class="faq-answer">
+              <p>目前仅支持 Android 版本，要求 Android 8.0 及以上。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>会不会保存我的账号、密码或网页会话？</summary>
+            <div class="faq-answer">
+              <p>不保存明文密码。财院通不内置账号或密钥，登录在官方页面完成；学习通、教务的网页会话 Cookie 使用 Android Keystore 加密保存在本机，仅用于对应官方只读接口。应用没有自建服务器，应用与站点也不包含账号、密钥、签名文件或任何真实用户数据。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>自动刷新会不会在后台耗电或打扰我？</summary>
+            <div class="faq-answer">
+              <p>学习通后台约每 2 小时自动刷新一次，打开 App 时若距上次成功超过 90 分钟会补读；空闲教室在进入页面或调整条件时自动刷新，约 30 分钟内不重复请求；成绩、考试和课表仍为手动读取。自动刷新受网络、学校服务状态和系统省电策略影响，会话过期时需要重新登录；财院通不会因此发送新作业、通知或成绩提醒。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>宿舍电费支持哪些范围？</summary>
+            <div class="faq-answer">
+              <p>目前仅支持郑东校区学生宿舍电费，可只读查看当前官方绑定房间（空调或照明）的剩余电量，并通过「切换」在财院通内打开官方电费页面调整房间。内嵌官方页面的缴费按钮已隐藏并拦截，财院通不提供缴费；其他校区电费、水费、宽带暂未接入。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>为什么安装时系统提示有风险？</summary>
+            <div class="faq-answer">
+              <p>这是自签名、开源安装包在 Android 上常见的提示，并不代表安装包一定有问题。请确认安装包来自本页或项目 GitHub 仓库，并对照本页给出的 SHA-256 校验值；不要为此关闭系统安全防护。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>下载或安装遇到问题怎么办？</summary>
+            <div class="faq-answer">
+              <p>如果在微信或 QQ 内打不开下载，请点右上角选择在系统浏览器中打开。安装前确认 APK 已完整下载（约 8.8 MB），并核对 SHA-256 是否与上方一致。仍然失败的话，欢迎到 GitHub Issues 反馈。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>在哪里看源码和更新？</summary>
+            <div class="faq-answer">
+              <p>源码、提交记录和版本更新都在 GitHub：<a class="inline-link" href="https://github.com/YC68512/CaiYuanTong" target="_blank" rel="noopener noreferrer">github.com/YC68512/CaiYuanTong</a>。导航栏的「GitHub」和页面里的「查看 GitHub 源码」都指向这里。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>遇到问题怎么反馈？</summary>
+            <div class="faq-answer">
+              <p>请到 <a class="inline-link" href="https://github.com/YC68512/CaiYuanTong/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> 提交问题描述、手机型号、系统版本和复现步骤。注意不要上传学号、手机号、短信验证码、支付凭据或订单号等敏感信息。</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 页脚 ===== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-brand-row">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.5 5h5.5a4 4 0 0 1 4 4v10.5a3 3 0 0 0-3-3H2.5V5Z"/>
+                <path d="M21.5 5H16a4 4 0 0 0-4 4v10.5a3 3 0 0 1 3-3h6.5V5Z"/>
+              </svg>
+            </span>
+            <p class="footer-tagline">财院通 · 非官方学生开源项目</p>
+          </div>
+          <p class="footer-desc">面向河南财经政法大学同学的 Android 校园助手。非官方学生项目，与学校及相关服务商无隶属关系。</p>
+        </div>
+
+        <ul class="footer-links" aria-label="相关链接">
+          <li>
+            <a href="https://maven.cnb.cool/caiyuantong-2026/maven/-/packages/cnb/caiyuantong/0.41.0/CaiYuanTong.apk" download="CaiYuanTong-v0.41.0.apk" data-download-link>下载安装包</a>
+          </li>
+          <li>
+            <a href="https://github.com/YC68512/CaiYuanTong" target="_blank" rel="noopener noreferrer">
+              GitHub 源码
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 5h5v5"/><path d="M10 14 19 5"/><path d="M19 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/YC68512/CaiYuanTong/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
+              MIT License
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 5h5v5"/><path d="M10 14 19 5"/><path d="M19 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/YC68512/CaiYuanTong/issues" target="_blank" rel="noopener noreferrer">
+              问题反馈
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 5h5v5"/><path d="M10 14 19 5"/><path d="M19 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/>
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-bottom">
+        <p>当前版本 <span data-config="version">v0.41.0</span> · Android 8.0 及以上 · 使用 MIT License 开源</p>
+        <p>非官方学生项目，与学校及相关服务商无隶属关系。</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
