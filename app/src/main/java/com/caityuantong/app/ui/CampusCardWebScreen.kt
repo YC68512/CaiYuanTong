@@ -10,6 +10,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,6 +60,9 @@ fun CampusCardWebScreen(vm: CampusCardViewModel, ui: CampusCardUi) {
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var httpsRewriteCount by remember { mutableStateOf(0) }
     var probing by remember { mutableStateOf(false) }
+
+    // 系统返回键/手势返回：与顶栏返回一致，关闭本页而不是退出 App
+    BackHandler { vm.closeWeb() }
 
     fun onReadClick() {
         if (ui.loading || probing) return

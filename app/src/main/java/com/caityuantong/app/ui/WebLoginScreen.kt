@@ -10,6 +10,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,6 +78,9 @@ fun WebLoginScreen(vm: TimetableViewModel, onExit: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // 用户选的要读取的学期；null = 当前学期（按日期推断）
     var selectedTerm by remember { mutableStateOf<com.caityuantong.app.data.jwxt.TermSpec?>(null) }
+
+    // 系统返回键/手势返回：与顶栏返回一致，关闭本页而不是退出 App
+    BackHandler { onExit() }
 
     /** 收集教务域名下所有路径的 Cookie（JSESSIONID 的 Path=/jwglxt，只查根路径拿不到）。 */
     fun collectCookies(): String {

@@ -1,5 +1,6 @@
 package com.caityuantong.app.ui
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -118,6 +119,8 @@ fun CaiYuanApp(openLaundryRequest: Int = 0) {
         // 悬浮底栏占位：底栏 58dp + 离手势条 12dp + 导航条安全区 + 8dp 呼吸
         val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val barInset = 58.dp + 12.dp + navBottom + 8.dp
+        // 只有 Android 12+ 的底栏才会用到模糊层；更低版本不录制全屏离屏图层，省掉每帧一次无用 pass
+        val blurEnabled = Build.VERSION.SDK_INT >= 31
         val sceneLayer = rememberGraphicsLayer()
         CompositionLocalProvider(LocalBottomBarInset provides barInset) {
             AppBackdrop(personal.backdrop, Modifier.fillMaxSize()) {
@@ -125,11 +128,13 @@ fun CaiYuanApp(openLaundryRequest: Int = 0) {
                     // 底栏之下的内容先录进一个图层：悬浮底栏把它模糊后画在胶囊里；只录内容不录底栏，避免自引用
                     Box(
                         Modifier.fillMaxSize().drawWithContent {
-                            sceneLayer.record(
-                                density = this,
-                                layoutDirection = layoutDirection,
-                                size = size.toIntSize(),
-                            ) { this@drawWithContent.drawContent() }
+                            if (blurEnabled) {
+                                sceneLayer.record(
+                                    density = this,
+                                    layoutDirection = layoutDirection,
+                                    size = size.toIntSize(),
+                                ) { this@drawWithContent.drawContent() }
+                            }
                             drawContent()
                         },
                     ) {
@@ -159,7 +164,8 @@ fun CaiYuanApp(openLaundryRequest: Int = 0) {
                     CapsuleBottomBar(
                         tabs = TABS, selectedKey = tab, onSelect = { tab = it },
                         modifier = Modifier.align(Alignment.BottomCenter),
-                        reduceMotion = personal.reduceMotion, backdrop = sceneLayer,
+                        reduceMotion = personal.reduceMotion,
+                        backdrop = if (blurEnabled) sceneLayer else null,
                     )
                     // Snackbar 抬到悬浮底栏之上
                     SnackbarHost(

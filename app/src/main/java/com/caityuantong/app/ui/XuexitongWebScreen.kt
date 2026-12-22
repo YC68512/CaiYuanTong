@@ -11,6 +11,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,6 +70,9 @@ private fun isXuexitongHost(host: String): Boolean =
 @Composable
 fun XuexitongWebScreen(vm: XuexitongViewModel, onExit: () -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+
+    // 系统返回键/手势返回：与顶栏返回一致，关闭本页而不是退出 App
+    BackHandler { onExit() }
 
     // 读取完成后自动关闭网页层、回到学习页看结果
     androidx.compose.runtime.LaunchedEffect(ui.closeWebRequested) {
